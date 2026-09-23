@@ -1,0 +1,40 @@
+# Quantization
+
+## On the NPU: 4-bit
+
+The NPU multiplies int8 x int4 natively and has no sub-4-bit mode (see [[NPU]]).
+Its container format is **Q4NX**: q4_1 in 5120-byte chunks (8192 weights), with
+bf16 scale and minimum, and a separate lm_head where the model has one.
+
+- **Ternary and 1-bit models convert to Q4NX exactly** ({-1,0,+1} x s = nibbles
+  0/1/2 with min -s, step s). Bonsai-8B in Q4NX matches its CPU reference on the
+  NPU (corr 0.9984).
+- **Per-model sweet spots** are still being measured: pi goal
+  `mudeyyef-y97olm`, paused. Candidates are Q4NX, q8, a q8 head, q8 attention,
+  and a mix per tensor role taken from the model's Unsloth Dynamic file. Each is
+  judged by KL <= 0.01 nats and perplexity within 3% of fp32.
+
+## On the GPU (llama.cpp: Vulkan, HRX): Unsloth Dynamic
+
+An Unsloth Dynamic (UD) GGUF is an ordinary GGUF. "UD" names a recipe that picks
+a standard ggml type per tensor. For example, UD-Q4_K_XL keeps attn_v, ffn_down
+and the embedding at Q6_K, uses Q5_K/Q4_K elsewhere, and IQ4_XS on about 5
+layers. Every UD file contains some IQ types, which llama.cpp decodes.
+
+Qwen3-0.6B, this repo's llama.cpp fork (main b11258e), KL against BF16 over
+20 x 512 tokens, and llama-bench tg128:
+
+| File | Size | PPL (BF16 10.47) | Mean KLD | Same top token | Vulkan0 | HRX20 |
+|---|---|---|---|---|---|---|
+| Q4_K_M | 397 MB | 10.82 | 0.063 | 89.1% | 306 tok/s | 68 |
+| **UD-Q4_K_XL** | 405 MB | **10.68** | **0.052** | **89.8%** | ~300 | 83 |
+| UD-Q2_K_XL | 302 MB | 16.23 | 0.662 | 66.3% | 337 | 92 |
+| UD-IQ2_M | 269 MB | 20.44 | 0.857 | 64.0% | 357 | 62 |
+| UD-IQ1_S | 215 MB | 10633 | 7.41 | 6.0% | 374 | 89 |
+
+- **At 4 bits, UD-Q4_K_XL is better than Q4_K_M:** its KL is 17% lower for 2%
+  more bytes, at the same Vulkan speed.
+- **The UD 1- and 2-bit recipes are for very large models.** At 0.6B they lose
+  too much.
+
+Source: 1bit-MONSTER `docs/wiki/unsloth-dynamic-ggufs.md` (PR #2681).

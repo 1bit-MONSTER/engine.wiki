@@ -1,15 +1,16 @@
 # 1bit engine
 
-A model-agnostic C++ inference engine for AMD Ryzen AI (Strix Halo). One `1bit`
-binary embeds Lemonade's server and runs models on the NPU, on the iGPU (HRX and
-Vulkan) and on the CPU. Repository docs live in `docs/`. This wiki records
-measured results, hardware facts and working practice.
+A model-agnostic C++ inference engine for AMD Ryzen AI (Strix Halo). **It runs inside
+[Lemonade](https://github.com/lemonade-sdk/lemonade):** Lemonade's `onebit` recipe runs
+`1bit serve`, which serves each model behind an OpenAI-compatible API on the NPU, on the iGPU
+(HRX and Vulkan), through ZINC (including NVIDIA) or MLX. Repository docs live in `docs/`. This
+wiki records measured results, hardware facts and working practice.
 
 ## Status (2026-09-23, evening)
 
 | Step | What | State |
 |---|---|---|
-| 1 | Embedded Lemonade (`1bit lemonade`) | merged (#6) |
+| 1 | The engine runs inside Lemonade: `1bit serve` (#21), vendored Lemonade removed (#22); the `onebit` recipe passes Lemonade's LLM tests on Vulkan and HRX, being prepared for upstream | merged (#6, #21, #22) |
 | 2 | HRX + Vulkan in one llama.cpp build | merged (#7); follows AMD's live ggml-hrx, bumped daily (#11, #13) |
 | 3 | NPU fast lane on full ELFs, served through Lemonade's `onebit` recipe | merged (#8, #9): Qwen3-0.6B at 91 tok/s; XDNA driver + XRT pinned upstream and built privately (#12). Layer kernel still captured: **our own dx, from scratch** (branch `npu-dx`, IRON + Peano pinned; M0 full ELF builds) |
 | 4 | Laya router | source + 3 checkpoints pinned, hash-verified fetch (#18); C++ scorer port next |

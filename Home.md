@@ -11,11 +11,12 @@ measured results, hardware facts and working practice.
 |---|---|---|
 | 1 | Embedded Lemonade (`1bit lemonade`) | merged (#6) |
 | 2 | HRX + Vulkan in one llama.cpp build | merged (#7); follows AMD's live ggml-hrx, bumped daily (#11, #13) |
-| 3 | NPU fast lane on full ELFs, served through Lemonade's `onebit` recipe | merged (#8, #9): Qwen3-0.6B at 91 tok/s; XDNA driver + XRT pinned upstream and built privately (#12) |
-| 4 | Laya router | next |
+| 3 | NPU fast lane on full ELFs, served through Lemonade's `onebit` recipe | merged (#8, #9): Qwen3-0.6B at 91 tok/s; XDNA driver + XRT pinned upstream and built privately (#12). Layer kernel still captured: **our own dx, from scratch** (branch `npu-dx`, IRON + Peano pinned; M0 full ELF builds) |
+| 4 | Laya router | source + 3 checkpoints pinned, hash-verified fetch (#18); C++ scorer port next |
 | 5 | Every HF model, kept current (registry + daily census) | planned |
 | + | Apple: Lemonade `mlx` recipe (lemon-mlx-engine) | merged (#10), verified on an M4 |
-| + | ZINC pinned upstream; `zinc` Lemonade recipe; **NVIDIA through ZINC's CUDA backend** | #14 (with #15): Vulkan on Strix Halo 295 tok/s; **RTX 5090 167-173 tok/s** (Qwen3.5-9B, " Paris.") |
+| + | Linux kernel pinned to upstream v7.3-rc4 with `amdxdna` in-tree; packages built, not installed (#17) |
+| + | ZINC pinned upstream; `zinc` Lemonade recipe; **NVIDIA through ZINC's CUDA backend** | merged (#14, with #15): Vulkan on Strix Halo 295 tok/s; **RTX 5090 167-173 tok/s** (Qwen3.5-9B, " Paris.") |
 
 ## Pages
 

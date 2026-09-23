@@ -5,15 +5,17 @@ binary embeds Lemonade's server and runs models on the NPU, on the iGPU (HRX and
 Vulkan) and on the CPU. Repository docs live in `docs/`. This wiki records
 measured results, hardware facts and working practice.
 
-## Status (2026-09-23)
+## Status (2026-09-23, evening)
 
 | Step | What | State |
 |---|---|---|
 | 1 | Embedded Lemonade (`1bit lemonade`) | merged (#6) |
-| 2 | HRX + Vulkan in one llama.cpp build | merged (#7) |
-| 3 | NPU fast lane on full ELFs, served through Lemonade's `onebit` recipe | merged (#8, #9): Qwen3-0.6B at 91 tok/s |
+| 2 | HRX + Vulkan in one llama.cpp build | merged (#7); follows AMD's live ggml-hrx, bumped daily (#11, #13) |
+| 3 | NPU fast lane on full ELFs, served through Lemonade's `onebit` recipe | merged (#8, #9): Qwen3-0.6B at 91 tok/s; XDNA driver + XRT pinned upstream and built privately (#12) |
 | 4 | Laya router | next |
 | 5 | Every HF model, kept current (registry + daily census) | planned |
+| + | Apple: Lemonade `mlx` recipe (lemon-mlx-engine) | merged (#10), verified on an M4 |
+| + | ZINC pinned upstream; `zinc` Lemonade recipe; **NVIDIA through ZINC's CUDA backend** | #14 (with #15): Vulkan on Strix Halo 295 tok/s; **RTX 5090 167-173 tok/s** (Qwen3.5-9B, " Paris.") |
 
 ## Pages
 
@@ -22,5 +24,7 @@ measured results, hardware facts and working practice.
 - [[Quantization]]: why 4-bit on the NPU, ternary to 4-bit, and Unsloth Dynamic
   GGUFs on the GPU.
 - [[GPU HRX and Vulkan]]: the two iGPU devices, measured speeds, and building.
+- [[NVIDIA and ZINC]]: ZINC's CUDA backend on a rented RTX 5090, its model
+  coverage per backend, and how to rent and reach the box.
 - [[Apple Metal and MLX]]: the Metal backend and the MLX engine on an Apple M4.
 - [[Working on the shared NPU]]: rules for agents sharing the one NPU.

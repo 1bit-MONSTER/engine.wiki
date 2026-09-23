@@ -38,3 +38,18 @@ Qwen3-0.6B, this repo's llama.cpp fork (main b11258e), KL against BF16 over
   too much.
 
 Source: 1bit-MONSTER `docs/wiki/unsloth-dynamic-ggufs.md` (PR #2681).
+
+## Reference: transformers runs GGUF quants natively (2026-09-22)
+
+Hugging Face's [transformers + llama.cpp quants](https://huggingface.co/blog/transformers-llama-cpp-quants)
+post: `AutoModelForCausalLM.from_pretrained(repo, gguf_file=...)` now runs
+GGUF quants (Q4_K_M, Q5_K_M, Q6_K, ...) with ggml's own Metal kernels, packed
+rather than dequantized on load where a kernel exists. So far it is **Apple
+Silicon only**, starts with Qwen3.5 (dense and MoE), and needs transformers
+`main` plus a matching `kernels`.
+
+For us this is an independent reference at the *quantized* level: on the
+rented M4 it can score a GGUF's logits (for example a ZINC or HRX run of the
+same file) against transformers using the same weights, not only against a BF16
+original.
+

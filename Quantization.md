@@ -21,19 +21,23 @@ a standard ggml type per tensor. For example, UD-Q4_K_XL keeps attn_v, ffn_down
 and the embedding at Q6_K, uses Q5_K/Q4_K elsewhere, and IQ4_XS on about 5
 layers. Every UD file contains some IQ types, which llama.cpp decodes.
 
-Qwen3-0.6B, this repo's llama.cpp fork (main b11258e), KL against BF16 over
-20 x 512 tokens, and llama-bench tg128:
+Qwen3-0.6B, KL against BF16 over 20 x 512 tokens (measured on the previous
+build, main b11258e), and llama-bench tg128 on the current build (llama.cpp
+`f1a0aca`, hrx-system `51b1739`, 2026-09-23):
 
-| File | Size | PPL (BF16 10.47) | Mean KLD | Same top token | Vulkan0 | HRX20 |
+| File | Size | PPL (BF16 10.47) | Mean KLD | Same top token | Vulkan0 | HRX0 |
 |---|---|---|---|---|---|---|
-| Q4_K_M | 397 MB | 10.82 | 0.063 | 89.1% | 306 tok/s | 68 |
-| **UD-Q4_K_XL** | 405 MB | **10.68** | **0.052** | **89.8%** | ~300 | 83 |
-| UD-Q2_K_XL | 302 MB | 16.23 | 0.662 | 66.3% | 337 | 92 |
-| UD-IQ2_M | 269 MB | 20.44 | 0.857 | 64.0% | 357 | 62 |
-| UD-IQ1_S | 215 MB | 10633 | 7.41 | 6.0% | 374 | 89 |
+| Q4_K_M | 397 MB | 10.82 | 0.063 | 89.1% | 349 tok/s | 314 |
+| **UD-Q4_K_XL** | 405 MB | **10.68** | **0.052** | **89.8%** | 324 | 293 |
+| UD-Q2_K_XL | 302 MB | 16.23 | 0.662 | 66.3% | 388 | fails |
+| UD-IQ2_M | 269 MB | 20.44 | 0.857 | 64.0% | 396 | fails |
+| UD-IQ1_S | 215 MB | 10633 | 7.41 | 6.0% | 436 | fails |
+
+The sub-4-bit UD files fail on HRX0 because ggml-hrx has no IQ3_XXS matmul
+(see [[GPU HRX and Vulkan]]).
 
 - **At 4 bits, UD-Q4_K_XL is better than Q4_K_M:** its KL is 17% lower for 2%
-  more bytes, at the same Vulkan speed.
+  more bytes, at 7% lower Vulkan decode speed.
 - **The UD 1- and 2-bit recipes are for very large models.** At 0.6B they lose
   too much.
 

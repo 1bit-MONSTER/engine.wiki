@@ -97,9 +97,10 @@ one run each.
 - **UD-Q2_K_XL is not worth it at these sizes:** KLD 0.11-0.23 and 79-87% same top token.
 - **Vulkan decodes faster than ROCm on every file** (3-43%). Prefill is split: ROCm is faster
   on Qwen3.5-9B Q3-Q5, three of the four Coder files and the 35B-A3B at Q5.
-- **Not measurable here:** gemma-4-12b-it (this llama.cpp build gives its BF16 reference a
-  perplexity of about 480, so it does not run gemma-4 correctly) and MiniMax-H3 (its
-  reference produced no perplexity at all).
+- **Not measured:** gemma-4-12b-it (this llama.cpp build gives its BF16 reference a
+  perplexity of about 480, so it does not run gemma-4 correctly). MiniMax-H3 was on the
+  download list by mistake: it is a video-generation model (`image-text-to-video` on
+  Hugging Face), not a text model.
 
 ## The lean option: ROCmFP4 and ROCmI4 (2026-09-24)
 

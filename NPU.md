@@ -72,6 +72,42 @@ the logits byte-identical and 24/24 against the q4_1 CPU reference.
 - **At short context it is data movement.** The layer takes 0.34 ms even with
   both the GEMV and the attention math switched off.
 
+## Qwen3.6-35B-A3B MoE, one submit per token (lax)
+
+Engine draft PR #52, `docs/npu-lax.md`. The open `lax` whole-layer design (MIT, pinned in
+`third_party/OpenFlowLM-Next`) runs all 40 layers of the 35B as ONE XRT runlist submit:
+30 DeltaNet + 10 full-attention layers, the 8 routed experts of each layer picked by an
+on-device router and fetched by per-column "emitter" cores that retarget pinned shim
+descriptors. Weights are packed from `model.q4nx` at load time (12 s, ~22 GB of buffers).
+
+| Step (2026-09-24) | 40 layers | chat tok/s |
+|---|---|---|
+| first correct decode | 75.8 ms | 11.1 |
+| full-attention layers skip the dummy DeltaNet + pad bands | 67.5 ms | 12.3 |
+| DeltaNet fills/drains issued head-major across the 8 cores (714 -> 187 us per step) | 53.5 ms | 14.7 |
+| router: weights on two streams, vector top-8, MoE header overlapped | 47.7-48.1 ms | 16.1 |
+
+Parity: 3 positions vs the fp64 reference, logits corr >= 0.999993, same argmax and top-5.
+The measured NPU DDR read peak is ~57 GB/s; the weight streams run at 45-53 GB/s, and the
+bandwidth ceiling for this model is ~22 tok/s (estimate). On the same box Vulkan decodes the
+Q8_0 GGUF at 53 tok/s, so the NPU's role for this model is a concurrent second stream
+(11 tok/s alongside a Vulkan run without slowing it, ~75-80 W less package power).
+
+Three faults made every earlier "it completes" run compute garbage; they are general IRON /
+AIE traps:
+
+1. **Two `acquire(1)` on one object fifo return the SAME element.** Acquire counts are
+   cumulative; take a pair with `acquire(2)`. (The emitter read the router's probabilities as
+   its pool address.)
+2. **Host-sequence fills and on-device pushes on one MM2S queue race.** Equal-sized transfers
+   do not hang, they swap content. Give one side the whole queue.
+3. **A lock a BD releases must be acquired somewhere.** AIE2 locks are 6-bit; one that only
+   counts up hangs the device after a fixed number of layers, which looked like a firmware
+   "8 layers per context" limit.
+
+And one schedule lesson: host sequences issued core-by-core with a 3-deep pipeline serialise
+the cores; issue head-major across cores.
+
 ## Reading an ERT timeout
 
 The NPU is shared, and one faulting kernel makes the driver's watchdog reset

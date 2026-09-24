@@ -22,5 +22,12 @@ else's. These rules are what that cost.
 6. **Never keep the only copy of working code or kernels in `/tmp`.** It is a
    tmpfs, and a reboot wipes it. Working ternary kernels for Bonsai were lost
    this way. Commit them, or keep them under `~/.cache/<project>/`.
-7. **Blame a kernel only after reading the watchdog dump.** See
+7. **Serialise measured runs with one lock.** Since 2026-09-24 every agent wraps each NPU
+   (or GPU benchmark) run in `flock ~/.cache/lax-decode/box.lock <cmd>`, one batch per
+   hold. Builds need no lock, but they load the host: host load alone moved a 76 ms
+   runlist to 90 ms, so note `/proc/loadavg` with every timing.
+8. **Use your own data directories.** A shared pool directory was overwritten with a
+   different packing layout mid-session; pack to your own `--pool-dir`, or pack at load
+   time.
+9. **Blame a kernel only after reading the watchdog dump.** See
    [[NPU#reading-an-ert-timeout]].

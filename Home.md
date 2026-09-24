@@ -6,13 +6,14 @@ A model-agnostic C++ inference engine for AMD Ryzen AI (Strix Halo). **It runs i
 (HRX and Vulkan), through ZINC (including NVIDIA) or MLX. Repository docs live in `docs/`. This
 wiki records measured results, hardware facts and working practice.
 
-## Status (2026-09-24, evening)
+## Status (2026-09-24, night)
 
 | Step | What | State |
 |---|---|---|
 | 1 | The engine runs inside Lemonade: `1bit serve` (#21), vendored Lemonade removed (#22); the `onebit` recipe passes Lemonade's LLM tests on Vulkan and HRX, being prepared for upstream | merged (#6, #21, #22) |
 | 2 | HRX + Vulkan in one llama.cpp build | merged (#7); our patched pin of AMD's ggml-hrx, rebased on every bump (#29): IQ3_XXS, honest op claims, and decode past 256 tokens fixed (#46). `--prefill-device hrx`: HRX prefills, Vulkan decodes, one zero-copy KV cache (#30). Vulkan also has its own upstream pin (#28) |
 | 3 | NPU fast lane on full ELFs, served through Lemonade's `onebit` recipe | merged (#8, #9): Qwen3-0.6B at 91 tok/s; XDNA driver + XRT pinned upstream and built privately (#12). Layer kernel still captured: **our own dx, from scratch** (branch `npu-dx`, IRON + Peano pinned): stages M0-M3d pass (q4 GEMV, 16-core projection, RMSNorm, multi-block attention at 256 and 1,024 tokens, all within 0.5 bf16 ulp), and the NPU reads HRX memory in place (dma-buf, zero copy). Q4NX files: all three chunk kinds read (#33) |
+| 3x | **Qwen3.6-35B-A3B MoE on the NPU**: the whole 40-layer token as one runlist submit, experts routed on the device | draft #52 (experimental, outside `1bit serve`): parity vs fp64 on 3 positions (argmax 846 / 198 / 3710), **16.1 tok/s** chat (11.1 the same morning); full ELFs and a C++ driver in progress. See [[NPU#qwen36-35b-a3b-moe-one-submit-per-token-lax]] |
 | 4 | Laya router | source + 3 checkpoints pinned, hash-verified fetch (#18); C++ scorer port next |
 | 5 | Every HF model, kept current (registry + daily census) | planned |
 | + | Apple: Lemonade `mlx` recipe (lemon-mlx-engine) | merged (#10), verified on an M4 |
@@ -27,7 +28,8 @@ wiki records measured results, hardware facts and working practice.
 ## Pages
 
 - [[NPU]]: what XDNA 2 multiplies natively (int8 x int4, no ternary), the fast
-  lane, the open dx kernel's speed-up series, and how to read an ERT timeout.
+  lane, the open dx kernel's speed-up series, the 35B MoE in one submit, and how to
+  read an ERT timeout.
 - [[Quantization]]: why 4-bit on the NPU, ternary to 4-bit, Unsloth Dynamic
   GGUFs on the GPU, and the lean option (ROCmFP4, ROCmI4).
 - [[GPU HRX and Vulkan]]: the two iGPU devices, measured speeds, and building.

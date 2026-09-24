@@ -24,8 +24,8 @@ wiki records measured results, hardware facts and working practice.
 
 - [[NPU]]: what XDNA 2 multiplies natively (int8 x int4, no ternary), the fast
   lane, the open dx kernel's speed-up series, and how to read an ERT timeout.
-- [[Quantization]]: why 4-bit on the NPU, ternary to 4-bit, and Unsloth Dynamic
-  GGUFs on the GPU.
+- [[Quantization]]: why 4-bit on the NPU, ternary to 4-bit, Unsloth Dynamic
+  GGUFs on the GPU, and the lean option (ROCmFP4, ROCmI4).
 - [[GPU HRX and Vulkan]]: the two iGPU devices, measured speeds, and building.
 - [[NVIDIA and ZINC]]: ZINC's CUDA backend on a rented RTX 5090, its model
   coverage per backend, and how to rent and reach the box.

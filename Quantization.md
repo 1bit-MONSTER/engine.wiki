@@ -3,8 +3,19 @@
 ## On the NPU: 4-bit
 
 The NPU multiplies int8 x int4 natively and has no sub-4-bit mode (see [[NPU]]).
-Its container format is **Q4NX**: q4_1 in 5120-byte chunks (8192 weights), with
-bf16 scale and minimum, and a separate lm_head where the model has one.
+Its container format is **Q4NX**: a grid of 32 x 256-weight tiles, one chunk each.
+There are three chunk kinds, fully decoded (1bit-MONSTER npu-infer, the Qwen3.5-4B
+work; in the engine since PR #33, `npu/q4nx.h`):
+
+| Chunk | Kind | Weight | Seen in |
+|---|---|---|---|
+| 5120 B | q4_1: bf16 scale and zero per 32 columns | `code * scale + zero` | Qwen3, Llama, Gemma, Phi |
+| 4736 B | Q4_K: u8 scale and min per 32 columns, bf16 S, M per row | `S * scale * code + M * min` | Qwen3.5-4B projections |
+| 8704 B | Q8: bf16 scale per 32 columns, int8 codes | `d * code` | Qwen3.5-4B lm_head, embedding |
+
+A tensor's chunk kind is its shape's last dimension. Q4_K repacks into q4_1 exactly
+apart from rounding two bf16 products (max error 0.00032 on a real tile, within the
+rounding bound), so the fast lane and dx run it unchanged; Q8 needs an 8-bit path.
 
 - **Ternary and 1-bit models convert to Q4NX exactly** ({-1,0,+1} x s = nibbles
   0/1/2 with min -s, step s). Bonsai-8B in Q4NX matches its CPU reference on the

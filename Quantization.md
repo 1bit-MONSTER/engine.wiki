@@ -40,12 +40,16 @@ build, main b11258e), and llama-bench tg128 on the current build (llama.cpp
 |---|---|---|---|---|---|---|
 | Q4_K_M | 397 MB | 10.82 | 0.063 | 89.1% | 349 tok/s | 314 |
 | **UD-Q4_K_XL** | 405 MB | **10.68** | **0.052** | **89.8%** | 324 | 293 |
-| UD-Q2_K_XL | 302 MB | 16.23 | 0.662 | 66.3% | 388 | fails |
-| UD-IQ2_M | 269 MB | 20.44 | 0.857 | 64.0% | 396 | fails |
-| UD-IQ1_S | 215 MB | 10633 | 7.41 | 6.0% | 436 | fails |
+| UD-Q2_K_XL | 302 MB | 16.23 | 0.662 | 66.3% | 388 | 17 |
+| UD-IQ2_M | 269 MB | 20.44 | 0.857 | 64.0% | 396 | 13 |
+| UD-IQ1_S | 215 MB | 10633 | 7.41 | 6.0% | 436 | 40 |
 
-The sub-4-bit UD files fail on HRX0 because ggml-hrx has no IQ3_XXS matmul
-(see [[GPU HRX and Vulkan]]).
+The sub-4-bit UD files used to fail on HRX0: ggml-hrx had no IQ3_XXS matmul. The engine's
+pin now has one (engine #29), and the HRX0 numbers above are from that build (llama.cpp
+`267d864`, 2026-09-24). They now compute correctly: over wikitext-2 20 x 512, HRX0 and
+Vulkan0 give the same perplexity within 0.3% (UD-Q4_K_XL 24.43 / 24.45, UD-Q2_K_XL
+39.54 / 39.45, UD-IQ2_M 59.14 / 59.06). They are slow on HRX0, though: parts of these
+files still run on the CPU there. Use Vulkan for sub-4-bit files.
 
 - **At 4 bits, UD-Q4_K_XL is better than Q4_K_M:** its KL is 17% lower for 2%
   more bytes, at 7% lower Vulkan decode speed.
@@ -53,6 +57,49 @@ The sub-4-bit UD files fail on HRX0 because ggml-hrx has no IQ3_XXS matmul
   too much.
 
 Source: 1bit-MONSTER `docs/wiki/unsloth-dynamic-ggufs.md` (PR #2681).
+
+## Sweet spots across the top Unsloth models (2026-09-24)
+
+The most-downloaded Unsloth Dynamic models, each UD quant against a reference (BF16 when it
+fits in 25 GiB, else Q8_0): KL divergence and same-top-token rate over wikitext-2 40 x 512,
+and llama-bench pp512 / tg128 in tok/s. Vulkan is the engine's upstream pin (llama.cpp
+`7fe450e`); ROCm is ROCmFPX `fb08d7c` built MMQ-only (hipBLAS is wrong on gfx1151). Strix Halo,
+one run each.
+
+| Model | Quant | Size | Mean KLD | Same top | Vulkan pp / tg | ROCm pp / tg |
+|---|---|---|---|---|---|---|
+| Qwen3.5-4B (ref BF16) | UD-Q2_K_XL | 1.8 GiB | 0.226 | 79.0% | 1993 / 81.3 | 1826 / 67.7 |
+| | UD-Q3_K_XL | 2.3 GiB | 0.057 | 88.7% | 1895 / 67.1 | 1842 / 61.2 |
+| | **UD-Q4_K_XL** | 2.7 GiB | 0.018 | 92.7% | 1992 / 60.0 | 1836 / 55.2 |
+| | **UD-Q5_K_XL** | 3.0 GiB | 0.0099 | 95.3% | 1962 / 55.4 | 1799 / 51.1 |
+| Qwen3.5-9B (ref BF16) | UD-Q2_K_XL | 3.8 GiB | 0.159 | 83.1% | 1023 / 50.8 | 966 / 44.8 |
+| | UD-Q3_K_XL | 4.7 GiB | 0.046 | 90.5% | 1027 / 41.1 | 1134 / 38.3 |
+| | **UD-Q4_K_XL** | 5.6 GiB | 0.016 | 93.3% | 1085 / 36.0 | 1114 / 33.9 |
+| | **UD-Q5_K_XL** | 6.3 GiB | 0.0092 | 95.1% | 957 / 32.7 | 966 / 31.0 |
+| Qwen3-Coder-30B-A3B (ref Q8_0) | UD-Q2_K_XL | 11.0 GiB | 0.113 | 87.1% | 1479 / 100.5 | 483 / 81.1 |
+| | UD-Q3_K_XL | 12.9 GiB | 0.058 | 90.4% | 1158 / 92.4 | 1477 / 66.4 |
+| | **UD-Q4_K_XL** | 16.5 GiB | 0.027 | 93.4% | 1297 / 84.7 | 1542 / 66.8 |
+| | UD-Q5_K_XL | 20.2 GiB | 0.012 | 95.6% | 1180 / 76.4 | 1674 / 61.8 |
+| Qwen3.6-27B (ref Q8_0) | UD-Q2_K_XL | 11.0 GiB | 0.119 | 85.9% | 348 / 16.9 | 269 / 15.6 |
+| | UD-Q3_K_XL | 13.5 GiB | 0.041 | 91.0% | 346 / 14.2 | 340 / 13.4 |
+| | **UD-Q4_K_XL** | 16.4 GiB | 0.018 | 93.9% | 358 / 12.0 | 339 / 11.4 |
+| | **UD-Q5_K_XL** | 18.7 GiB | 0.0081 | 95.1% | 338 / 10.0 | 315 / 9.7 |
+| Qwen3.6-35B-A3B (ref Q8_0) | UD-Q2_K_XL | 11.4 GiB | 0.113 | 85.8% | 1395 / 83.0 | 1200 / 58.2 |
+| | UD-Q3_K_XL | 15.7 GiB | 0.045 | 90.8% | 1325 / 65.5 | 1325 / 51.1 |
+| | **UD-Q4_K_XL** | 20.8 GiB | 0.014 | 94.6% | 1323 / 61.0 | 1313 / 47.8 |
+| | **UD-Q5_K_XL** | 24.8 GiB | 0.0091 | 95.8% | 1127 / 53.7 | 1345 / 44.0 |
+
+- **UD-Q4_K_XL is the lean pick on every model:** the smallest file with mean KLD at or
+  under 0.03 (0.014-0.027).
+- **UD-Q5_K_XL is the sweet spot where accuracy matters:** KLD under 0.01 on four of the
+  five models. Qwen3-Coder-30B-A3B does not get there with any UD quant (0.012 at Q5), and
+  its references is Q8_0, not BF16.
+- **UD-Q2_K_XL is not worth it at these sizes:** KLD 0.11-0.23 and 79-87% same top token.
+- **Vulkan decodes faster than ROCm on every file** (3-43%). Prefill is split: ROCm is faster
+  on Qwen3.5-9B Q3-Q5, three of the four Coder files and the 35B-A3B at Q5.
+- **Not measurable here:** gemma-4-12b-it (this llama.cpp build gives its BF16 reference a
+  perplexity of about 480, so it does not run gemma-4 correctly) and MiniMax-H3 (its
+  reference produced no perplexity at all).
 
 ## The lean option: ROCmFP4 and ROCmI4 (2026-09-24)
 

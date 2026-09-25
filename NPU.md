@@ -51,26 +51,10 @@ full ELFs generated in C++, with no xclbin (PRs #8, #9):
 - **Speed:** 11.0 ms/token (91 tok/s), and 87 tok/s served through Lemonade's
   `onebit` recipe.
 
-## The open dx layer kernel (1bit-MONSTER benchmarks)
+## Our own layer kernel (dx)
 
-This is the 16-tile 4x4 dx on OpenFlowLM-Next's open engine. Every step keeps
-the logits byte-identical and 24/24 against the q4_1 CPU reference.
-
-| Step | ctx 1000 | ctx 2000 | Source |
-|---|---|---|---|
-| OpenFlowLM stock 8-tile dx | 30.5 tok/s | 15.7 | 1bit-MONSTER #2675 |
-| 4x4, two contexts | 30.9 | 20.3 | #2675 |
-| 4x4, one context: final norm + lm head on the dx cores | 35.0 | 20.9 | #2675 |
-| + per-core KV planes | 43.3 | 30.1 | #2676 |
-| + 8 attention cores | **50.7** | **37.6** | #2680 |
-| closed fast lane, for comparison | 78.1 | | #2649 |
-
-**Where the time goes.**
-
-- **At long context, attention compute dominated.** An `ATTN_NULL` build (stream
-  the KV window, compute nothing) showed 78% of the per-row cost was compute.
-- **At short context it is data movement.** The layer takes 0.34 ms even with
-  both the GEMV and the attention math switched off.
+Our own layer kernel (dx) is in development in a private repository. Numbers will be
+published when it lands.
 
 ## Qwen3.6-35B-A3B MoE on the NPU (closed source)
 

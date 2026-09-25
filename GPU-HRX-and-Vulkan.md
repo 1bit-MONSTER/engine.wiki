@@ -68,6 +68,24 @@ Qwen3.6-35B-A3B Q8_0 at the fixed pin:
 - **Qwen3-Coder-30B-A3B** decodes on HRX again, at 89.4 tok/s.
 - **Still open:** `-fa off`, and more than one sequence per batch.
 
+### MoE and MLA models beyond Qwen (engine #104, 2026-09-25)
+
+The llama.cpp pin `96f6b89` makes every checked GGUF architecture pass on HRX0 (qwen3, qwen2,
+qwen3moe, qwen35moe, deepseek2, minicpm and llama; `registry/checked.json`). The fixes:
+- **MUL_MAT_ID route stride.** llama.cpp's route ids are an `[n_used, T]` view of the
+  `[n_expert, T]` argsort. HRX's generic expert matmul read them packed, so in a batched
+  prompt every token after the first used the wrong experts. GLM-4.7-Flash answered
+  garbage at `-ub` 16 and above but correctly at 1-4. With GLM's real expert weights, the
+  l2 error against the CPU was 1.36 before the fix and 8e-3 after. Qwen models were immune,
+  because their router dispatch supplies the stride.
+- **Flash attention for MLA and full context.** Head size up to 576 and up to 262144 KV
+  tokens, so HRX0 no longer declines flash attention and pushes llama.cpp onto the path
+  without it. The FA `value_stride` covers a whole KV row (n_kv_head x head_size).
+- **The path without flash attention** now compiles, and HRX0 no longer claims a sigmoid
+  router's SUM_ROWS.
+- **Debug switches.** `GGML_HRX_DISABLE_DISPATCH=<name substrings|fused>` and
+  `GGML_HRX_LOG_DISPATCH=1` bisect fused dispatches.
+
 ## Building
 
 ```

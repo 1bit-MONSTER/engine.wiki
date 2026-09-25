@@ -11,7 +11,7 @@ wiki records measured results, hardware facts and working practice.
 | Step | What | State |
 |---|---|---|
 | 1 | The engine runs inside Lemonade: `1bit serve` (#21), vendored Lemonade removed (#22); the `onebit` recipe passes Lemonade's LLM tests on Vulkan and HRX, being prepared for upstream | merged (#6, #21, #22) |
-| 2 | HRX + Vulkan in one llama.cpp build | merged (#7). The public build pins AMD's HRX pair as it is. Our HRX fixes (decode past 256 tokens, MoE models above 128 experts, UD files) and `--prefill-device hrx` (HRX prefills, Vulkan decodes, one zero-copy KV cache) are in private builds with `-DONEBIT_GPU_PRIVATE` (#87). Vulkan also has its own upstream pin (#28). See [[GPU HRX and Vulkan]] |
+| 2 | HRX + Vulkan in one llama.cpp build | merged (#7); our patched pin of AMD's ggml-hrx, rebased on every bump (#29): IQ3_XXS, honest op claims, decode past 256 tokens fixed (#46), and MoE models above 128 experts run (Qwen3.6-35B-A3B: prefill 909, decode 35 tok/s, KLD 0.005 vs Vulkan; before, batches faulted and decode was wrong) (#84). `--prefill-device hrx`: HRX prefills, Vulkan decodes, one zero-copy KV cache (#30). Vulkan also has its own upstream pin (#28) |
 | 3 | NPU fast lane on full ELFs, served through Lemonade's `onebit` recipe | merged (#8, #9): Qwen3-0.6B at 91 tok/s; XDNA driver + XRT pinned upstream and built privately (#12). Layer kernel still captured: our own dx layer kernel is in development (private), and the NPU reads HRX memory in place (dma-buf, zero copy). Q4NX files: all three chunk kinds read (#33) |
 | 3x | **Qwen3.6-35B-A3B MoE on the NPU** (closed source, private add-on) | served by `1bit serve --device npu` in builds with `-DONEBIT_NPU_PRIVATE` (#85): parity vs fp64 on 3 positions (argmax 846 / 198 / 3710), **16.3-16.5 tok/s** decode. See [[NPU#qwen36-35b-a3b-moe-on-the-npu-closed-source]] |
 | 4 | Laya router | source + 3 checkpoints pinned, hash-verified fetch (#18); C++ scorer port next |
@@ -21,7 +21,7 @@ wiki records measured results, hardware facts and working practice.
 | + | Linux kernel pinned to upstream v7.3-rc4 with `amdxdna` in-tree; packages built, not installed (#17) |
 | + | ZINC pinned upstream; `zinc` Lemonade recipe; **NVIDIA through ZINC's CUDA backend** | merged (#14, with #15): Vulkan on Strix Halo 295 tok/s; **RTX 5090 167-173 tok/s** (Qwen3.5-9B, " Paris.") |
 | + | `1bit serve` on the GPU: `--mtp` (2.4-2.9x on Qwen3.8-27B, 3.4x on code), `--parallel` (continuous batching, 5.8x the best single stream), `--adaptive` (Vulkan first, ROCm overflow), RAG (`--embed`, `--rerank`), `--device rocm` | merged (#41, #42) |
-| + | Lean option: ROCmFP4 (Vulkan) and ROCmI4 (ROCm, W4A4) behind `--lean` | merged (#37). ROCmI4 on Vulkan is in private builds only (#87); see [[Quantization]] |
+| + | Lean option: ROCmFP4 (Vulkan) and ROCmI4 (ROCm, W4A4) behind `--lean` | merged (#37); see [[Quantization]] |
 | + | Unsloth Dynamic sweet spots for the top models: UD-Q4_K_XL lean, UD-Q5_K_XL accurate | measured 2026-09-24, [[Quantization]] |
 | + | Documentation site at [1bit.gg](https://1bit.gg/) with the blog | merged (#31, #36, #44) |
 

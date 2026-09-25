@@ -42,31 +42,23 @@ hrx-system `51b1739`:
   short chat, against 314 in llama-bench), probably kernel compilation on first
   use. Vulkan0 shows 468 tok/s on the same test.
 
-### MoE models above 128 experts (engine #84, 2026-09-25)
+### Public and private GPU builds (engine #87, 2026-09-25)
 
-Before pin `c075cc1`, **Qwen3.6-35B-A3B (256 experts) failed on HRX0**:
-- **Prompt batches faulted.** Every batch of 2 or more tokens faulted the GPU.
-- **Decode was wrong.** Its roughly 41 tok/s decode computed wrong output (KLD 15.3
-  against Vulkan).
+Our GPU kernel work (the HRX fixes and ROCmI4 on Vulkan) is closed source. The public
+engine builds AMD's HRX pair and upstream ROCmFPX as they are. A build with
+`-DONEBIT_GPU_PRIVATE=<private checkout>` adds our fixes.
 
-There were two causes:
-1. **The router assumed 128 experts.** It wrote its partition table in the 128-expert
-   layout, but the kernels that read it expect another layout above 128.
-2. **Fused-only ops went to the CPU.** Our own claim rule sent them there (router chain,
-   gated delta net).
-
-Qwen3.6-35B-A3B Q8_0 at the fixed pin:
-
-| | before | after |
+| | public build | private build |
 |---|---|---|
-| prefill, pp512 | 141 | 909 |
-| decode, tg128 | 14.1 | 35.3 |
-| KLD vs Vulkan | 2.63 | 0.0046 |
+| HRX0 and Vulkan0, ordinary models | yes | yes |
+| MoE models above 128 experts on HRX (Qwen3.6-35B-A3B) | fails | runs: prefill 909, decode 35 tok/s, KLD 0.005 vs Vulkan |
+| mid-length prompts on HRX (about 400-1,700 tokens) | wrong answers | correct |
+| Unsloth Dynamic (UD) files on HRX | no | yes |
+| `--prefill-device hrx` (HRX prefill, Vulkan decode) | no | yes |
+| ROCmI4 on Vulkan (`--lean`) | CPU fallback | yes |
 
-- **Engine check:** through the engine, `serve_e2e` passes and batch-2 prefill runs at 44.6 tok/s.
-- **Vulkan is still faster on this model:** 1269 tok/s prefill and 53.4 tok/s decode.
-- **Qwen3-Coder-30B-A3B** decodes on HRX again, at 89.4 tok/s.
-- **Still open:** `-fa off`, and more than one sequence per batch.
+Vulkan remains the faster device for the 35B: 1269 tok/s prefill and 53.4 tok/s decode on
+the Q8_0.
 
 ## Building
 

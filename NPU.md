@@ -78,7 +78,14 @@ Engine draft PR #52, `docs/npu-lax.md`. The open `lax` whole-layer design (MIT, 
 `third_party/OpenFlowLM-Next`) runs all 40 layers of the 35B as ONE XRT runlist submit:
 30 DeltaNet + 10 full-attention layers, the 8 routed experts of each layer picked by an
 on-device router and fetched by per-column "emitter" cores that retarget pinned shim
-descriptors. Weights are packed from `model.q4nx` at load time (12 s, ~22 GB of buffers).
+descriptors. Weights are packed from `model.q4nx` at load time by the C++ driver (`npu/lax_pack`, byte-identical to the
+Python packer; 3.7 s, ~22 GB of buffers). It runs on full ELFs and `1bit serve -m <dir> --device npu`
+serves it: 16.3-16.5 tok/s decode, ~21 tok/s prompt.
+
+Full ELFs needed two fixes. mlir-aie folds +0x80000000 into buffer args >= 5; aiebu moves it into the
+relocation addends and XRT's ELF patcher adds it again, so ptab/state/cfg pointed 2 GB off (unfold it).
+And a full-ELF context loses its array configuration after another context runs, so the init ELF
+(`load_pdi`) heads every token's runlist; it costs nothing measurable.
 
 | Step (2026-09-24) | 40 layers | chat tok/s |
 |---|---|---|

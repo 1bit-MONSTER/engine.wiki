@@ -13,7 +13,7 @@ wiki records measured results, hardware facts and working practice.
 | 1 | The engine runs inside Lemonade: `1bit serve` (#21), vendored Lemonade removed (#22); the `onebit` recipe passes Lemonade's LLM tests on Vulkan and HRX, being prepared for upstream | merged (#6, #21, #22) |
 | 2 | HRX + Vulkan in one llama.cpp build | merged (#7); our patched pin of AMD's ggml-hrx, rebased on every bump (#29): IQ3_XXS, honest op claims, decode past 256 tokens fixed (#46), and MoE models above 128 experts run (Qwen3.6-35B-A3B: prefill 909, decode 35 tok/s, KLD 0.005 vs Vulkan; before, batches faulted and decode was wrong) (#84). `--prefill-device hrx`: HRX prefills, Vulkan decodes, one zero-copy KV cache (#30). Vulkan also has its own upstream pin (#28) |
 | 3 | NPU fast lane on full ELFs, served through Lemonade's `onebit` recipe | merged (#8, #9): Qwen3-0.6B at 91 tok/s; XDNA driver + XRT pinned upstream and built privately (#12). Layer kernel still captured: **our own dx, from scratch** (branch `npu-dx`, IRON + Peano pinned): stages M0-M3d pass (q4 GEMV, 16-core projection, RMSNorm, multi-block attention at 256 and 1,024 tokens, all within 0.5 bf16 ulp), and the NPU reads HRX memory in place (dma-buf, zero copy). Q4NX files: all three chunk kinds read (#33) |
-| 3x | **Qwen3.6-35B-A3B MoE on the NPU**: the whole 40-layer token as one runlist submit, experts routed on the device | draft #52: **served by `1bit serve --device npu` on full ELFs** (C++ driver, no Python, no xclbin), parity vs fp64 on 3 positions (argmax 846 / 198 / 3710), **16.3-16.5 tok/s** decode, 3.7 s load (11.1 tok/s the same morning). See [[NPU#qwen36-35b-a3b-moe-one-submit-per-token-lax]] |
+| 3x | **Qwen3.6-35B-A3B MoE on the NPU** (closed source, private add-on) | served by `1bit serve --device npu` in builds with `-DONEBIT_NPU_PRIVATE` (#85): parity vs fp64 on 3 positions (argmax 846 / 198 / 3710), **16.3-16.5 tok/s** decode. See [[NPU#qwen36-35b-a3b-moe-on-the-npu-closed-source]] |
 | 4 | Laya router | source + 3 checkpoints pinned, hash-verified fetch (#18); C++ scorer port next |
 | 5 | Every HF model, kept current (registry + daily census) | planned |
 | + | Apple: Lemonade `mlx` recipe (lemon-mlx-engine) | merged (#10), verified on an M4 |
@@ -28,7 +28,7 @@ wiki records measured results, hardware facts and working practice.
 ## Pages
 
 - [[NPU]]: what XDNA 2 multiplies natively (int8 x int4, no ternary), the fast
-  lane, the open dx kernel's speed-up series, the 35B MoE in one submit, and how to
+  lane, the open dx kernel's speed-up series, the 35B MoE on the NPU, and how to
   read an ERT timeout.
 - [[Quantization]]: why 4-bit on the NPU, ternary to 4-bit, Unsloth Dynamic
   GGUFs on the GPU, and the lean option (ROCmFP4, ROCmI4).

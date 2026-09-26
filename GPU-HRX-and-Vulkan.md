@@ -86,6 +86,39 @@ qwen3moe, qwen35moe, deepseek2, minicpm and llama; `registry/checked.json`). The
 - **Debug switches.** `GGML_HRX_DISABLE_DISPATCH=<name substrings|fused>` and
   `GGML_HRX_LOG_DISPATCH=1` bisect fused dispatches.
 
+### ZAYA1-8B (Zyphra) on all three GPU devices (2026-09-25)
+
+Zyphra trained ZAYA1 on AMD Instinct GPUs; upstream llama.cpp has no ZAYA (its draft,
+ggml-org/llama.cpp#23112, closed on 2026-09-05). It runs from our llama.cpp
+(1bit-MONSTER/llama.cpp #2, #5; engine #107), converted with our converter, on Vulkan, HRX and ROCm.
+`1bit serve --device vulkan` routes it to our build automatically.
+
+Q4_K_M (5.17 GiB), llama-bench pp512 / tg128 tok/s, perplexity on the engine docs (c=512):
+
+| Device | Prefill | Decode | Perplexity |
+|---|---|---|---|
+| Vulkan0 | 3,437 | **93.0** | 21.57 |
+| ROCm0 (`GGML_HIP=ON`, gfx1151) | ~2,400 | 61.5 | 21.78 |
+| HRX0 | 1,175 | 25.5 | 21.55 |
+
+- **Matches transformers.** Against `ZayaForCausalLM` in FP32, the F16 GGUF picks the same next token at
+  95 of 96 teacher-forced positions; the miss is a 0.07-nat tie (transformers' own BF16 run matches
+  FP32 at 91).
+- **What was wrong before:**
+  - The old GGUF had RoPE theta 1e6 instead of the checkpoint's 5e6.
+  - The router's skip expert could never win.
+  - One expert tensor had the wrong shape; it only worked because the 8B's two dims are equal.
+  - Newline tokens were control tokens.
+- **What made it fast:**
+  - CCA's grouped convolution runs as one batched matmul per tap instead of ten small matmuls.
+  - Decode went from 50 to 93 tok/s on Vulkan.
+- **What HRX and ROCm needed:**
+  - Recurrent state written as whole rows.
+  - No concat of strided views, and `rms_norm` in place of `l2_norm`.
+  - The router's EDA term built before the matmul that HRX fuses with it: HRX0 read it before it was written.
+  - A two-tap `ssm_conv` kernel on ROCm.
+- **Vulkan stays the default.** It decodes fastest, 1.5x ROCm and 3.6x HRX.
+
 ## Building
 
 ```

@@ -6,7 +6,7 @@ A model-agnostic C++ inference engine for AMD Ryzen AI (Strix Halo). **It runs i
 (HRX and Vulkan), through ZINC (including NVIDIA) or MLX. Repository docs live in `docs/`. This
 wiki records measured results, hardware facts and working practice.
 
-## Status (2026-09-24, night)
+## Status (2026-09-25, night)
 
 | Step | What | State |
 |---|---|---|
@@ -16,6 +16,7 @@ wiki records measured results, hardware facts and working practice.
 | 3x | **Qwen3.6-35B-A3B MoE on the NPU** (closed source, private add-on) | served by `1bit serve --device npu` in builds with `-DONEBIT_NPU_PRIVATE` (#85): parity vs fp64 on 3 positions (argmax 846 / 198 / 3710), **16.3-16.5 tok/s** decode. See [[NPU#qwen36-35b-a3b-moe-on-the-npu-closed-source]] |
 | 4 | Laya router | merged, opt-in (#18, #90, #91, #93): C++ scorer matches the Python reference (max logit diff 8.6e-6, same argmax on root and `typed-decisions/`); `1bit serve --device auto --laya-model <dir>` routes each request. Load 2.7 s once, then **0.38 s per decision** on Strix Halo (was 8.75 s; threaded encoder, byte-identical output, #93) |
 | 5 | Every HF model, kept current (registry + daily census) | merged (#94): registry generated from the pinned llama.cpp, HRX fork and ZINC (265 HF architectures); first sweep 415,414 text-generation models, **mapped 93.28%, checked 64.18%** of those with an architecture. serve_e2e 19/20 across 7 architectures: all seven pass on HRX since the llama.cpp pin 96f6b89 (#104). GLM-4.7-Flash had been wrong on batched prompts because HRX's MUL_MAT_ID read route ids packed; Qwen3-Coder-30B-A3B now keeps flash attention at full context. See [docs/registry.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/registry.md) |
+| + | **ZAYA1-8B (Zyphra) on Vulkan, HRX and ROCm**, from our llama.cpp | merged (llama.cpp #2, #5, #6; engine #107): matches transformers FP32 at 95/96 teacher-forced positions; Q4_K_M decode **93 tok/s** on Vulkan, 61.5 ROCm, 25.5 HRX. See [[GPU HRX and Vulkan#zaya1-8b-zyphra-on-all-three-gpu-devices-2026-09-25]] |
 | + | Apple: Lemonade `mlx` recipe (lemon-mlx-engine) | merged (#10), verified on an M4 |
 | + | Hugging Face `tokenizers` v0.23.2 behind our C ABI: any `tokenizer.json`, byte-exact on 18 models (#19) |
 | + | Linux kernel pinned to upstream v7.3-rc4 with `amdxdna` in-tree; packages built, not installed (#17) |

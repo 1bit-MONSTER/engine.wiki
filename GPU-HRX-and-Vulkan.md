@@ -138,3 +138,22 @@ build/hrx/llama/bin/llama-bench -m model.gguf -dev HRX0 -ngl 99
 
 `llama-perplexity` is not part of the `onebit` target. Build it in the sub-build
 with `cmake --build build/hrx/llama --target llama-perplexity`.
+
+## The Vulkan pin carries upstream PRs (#110, 2026-09-26)
+
+`--device vulkan` builds `third_party/llama.cpp-vulkan`, which is our fork branch
+`1bit-MONSTER/llama.cpp` `1bit/vulkan-upstream`: ggml-org's latest release plus
+upstream pull requests we carry until upstream merges them. The daily
+`bump-llama-vulkan` rebases them onto each new release; one that upstream merged
+drops out, one that no longer applies stops the bump for a hand rebase. The list
+is in [docs/vulkan.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/vulkan.md#carried-upstream-prs).
+
+| Carried | Why | On |
+|---|---|---|
+| [ggml-org#28243](https://github.com/ggml-org/llama.cpp/pull/28243) | Qwen3.8-Flash-Next's MTP draft head, so `1bit serve --mtp` works for it; also fixes `-md` opening the target model instead of the draft file | v0.5.0 (`62484fba`) |
+
+Measured with the engine built from #110: Qwen3.8-27B UD-Q4_K_XL + `--mtp` gives
+the same answers and the same draft acceptance as v0.5.0 (188/200, 171/252, 6/6).
+Flash-Next UD-Q4_K_XL + MTP (draft length 3) measured 40-49 tok/s on the same
+patch code (25-26 without MTP); the re-run on the merged build is pending a box
+with room for its 104 GiB.

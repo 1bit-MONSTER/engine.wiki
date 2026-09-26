@@ -22,6 +22,7 @@ wiki records measured results, hardware facts and working practice.
 | + | Hugging Face `tokenizers` v0.23.2 behind our C ABI: any `tokenizer.json`, byte-exact on 18 models (#19) |
 | + | Linux kernel pinned to upstream v7.3-rc4 with `amdxdna` in-tree; packages built, not installed (#17) |
 | + | ZINC pinned upstream; `zinc` Lemonade recipe; **NVIDIA through ZINC's CUDA backend** | merged (#14, with #15): Vulkan on Strix Halo 295 tok/s; **RTX 5090 167-173 tok/s** (Qwen3.5-9B, " Paris.") |
+| + | **Qwen3.8-Flash-Next MTP on Vulkan**: the Vulkan pin carries upstream PR ggml-org#28243 (reviewed line by line) on our fork branch `1bit/vulkan-upstream`, rebased onto every upstream release until upstream merges it; it also fixes `-md` loading the target model instead of the draft | merged (#110): Qwen3.8-27B `--mtp` unchanged (same draft acceptance); Flash-Next + MTP measured 40-49 tok/s on the same patch code, re-run on the merged build pending |
 | + | `1bit serve` on the GPU: `--mtp` (2.4-2.9x on Qwen3.8-27B, 3.4x on code), `--parallel` (continuous batching, 5.8x the best single stream), `--adaptive` (Vulkan first, ROCm overflow), RAG (`--embed`, `--rerank`), `--device rocm` | merged (#41, #42) |
 | + | Lean option: ROCmFP4 (Vulkan) and ROCmI4 (ROCm, W4A4) behind `--lean` | merged (#37); see [[Quantization]] |
 | + | Unsloth Dynamic sweet spots for the top models: UD-Q4_K_XL lean, UD-Q5_K_XL accurate | measured 2026-09-24, [[Quantization]] |

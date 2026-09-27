@@ -102,6 +102,15 @@ one run each.
   download list by mistake: it is a video-generation model (`image-text-to-video` on
   Hugging Face), not a text model.
 
+## Picks by use case (2026-09-27)
+
+| Use | Pick | Why |
+|---|---|---|
+| Long / agentic coding on a small 4-bit local model | **ZAYA1-8B Q4_K_M** (5.17 GiB, ~5 GB) | 760M active parameters of 8.8B, so it decodes fast and leaves room for a long context: 93.0 tok/s decode and 3,437 tok/s prefill on Vulkan0 (pp512 / tg128), perplexity 21.57, 131,072-token trained context. It is the resident model behind the engine's PR-Agent (`1bit serve --device vulkan`, 65,536-token context, 72-75 tok/s in chat). Numbers and the conversion recipe: [docs/vulkan.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/vulkan.md#zaya1-zyphra-from-our-llamacpp) |
+
+ZAYA1 runs from our llama.cpp only (upstream has no `zaya`), so serve it with a build whose
+`third_party/llama.cpp` has it; `1bit serve --device vulkan` picks that build's `Vulkan0` for it.
+
 ## The lean option: ROCmFP4 and ROCmI4 (2026-09-24)
 
 [ROCmFPX](https://github.com/charlie12345/ROCmFPX) (MIT) is a llama.cpp fork with

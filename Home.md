@@ -8,7 +8,7 @@ wiki records measured results, hardware facts and working practice.
 
 ## Status (2026-09-29)
 
-**Direction:** the engine is moving to **HRX (AMD's ggml-hrx, kernels in Loom) + the NPU**, as geramyL, a moderator on Lemonade's Discord, proposed; Vulkan comes out once HRX meets the gates in [RFC #213](https://github.com/1bit-MONSTER/engine/discussions/213) (decode within 10% of Vulkan on the showcase models, every Vulkan-checked architecture checked on HRX, `--mtp`/`--dflash`/`--parallel`/`--mmproj` on HRX). Until then Vulkan stays the default.
+**Direction:** the engine is moving to **HRX (AMD's ggml-hrx, kernels in Loom) + the NPU**, as [geramyL](https://github.com/Geramy), a moderator on Lemonade's Discord, proposed; Vulkan comes out once HRX meets the gates in [RFC #213](https://github.com/1bit-MONSTER/engine/discussions/213) (decode within 10% of Vulkan on the showcase models, every Vulkan-checked architecture checked on HRX, `--mtp`/`--dflash`/`--parallel`/`--mmproj` on HRX). Until then Vulkan stays the default.
 
 | Step | What | State |
 |---|---|---|

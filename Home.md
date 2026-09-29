@@ -8,7 +8,7 @@ wiki records measured results, hardware facts and working practice.
 
 ## Status (2026-09-29)
 
-**Direction:** the engine is moving to **HRX (AMD's ggml-hrx, kernels in Loom) + the NPU**, as [geramyL](https://github.com/Geramy), a moderator on Lemonade's Discord, proposed; Vulkan comes out once HRX meets the gates in [RFC #213](https://github.com/1bit-MONSTER/engine/discussions/213) (decode within 10% of Vulkan on the showcase models, every Vulkan-checked architecture checked on HRX, `--mtp`/`--dflash`/`--parallel`/`--mmproj` on HRX). Until then Vulkan stays the default.
+**Direction:** the engine is moving to **HRX (AMD's ggml-hrx, kernels in Loom) + the NPU**, as [geramyL](https://github.com/Geramy), a moderator on Lemonade's Discord, proposed; Vulkan comes out once HRX meets the gates in [RFC #213](https://github.com/1bit-MONSTER/engine/discussions/213) (decode within 10% of Vulkan on the showcase models, every Vulkan-checked architecture checked on HRX, `--mtp`/`--dflash`/`--parallel`/`--mmproj` on HRX). Until then Vulkan stays the default. **Decode gate status (2026-09-29, engine #235):** all four showcase models are within 10% of Vulkan on HRX: Qwen3.8-27B UD-Q4_K_XL 11.60 vs 12.49 (92.9%; was 58%), ZAYA1-8B 92.7 vs 93, Qwen3-0.6B 326.6 vs 357 (91.4%), Qwen3-Coder-30B-A3B 90.6 vs 93.7 (96.6%); the other gates are still open.
 
 | Step | What | State |
 |---|---|---|

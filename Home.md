@@ -2,11 +2,25 @@
 
 A model-agnostic C++ inference engine for AMD Ryzen AI (Strix Halo). **It runs inside
 [Lemonade](https://github.com/lemonade-sdk/lemonade):** Lemonade's `onebit` recipe runs
-`1bit serve`, which serves each model behind an OpenAI-compatible API on the NPU, on the iGPU
-(HRX and Vulkan), through ZINC (including NVIDIA) or MLX. Repository docs live in `docs/`. This
-wiki records measured results, hardware facts and working practice.
+`1bit serve`, which serves each model behind an OpenAI-compatible API on the NPU and on the iGPU
+through HRX (other devices are Lemonade's own backends: the engine's Vulkan, ROCm, CUDA, Metal/MLX
+and ZINC builds were removed in RFC #213 stage 3 and the core strip). Repository docs live in
+`docs/`. This wiki records measured results, hardware facts and working practice.
 
-## Status (2026-10-01)
+## Status (2026-10-18)
+
+**This week's milestones** (details in each PR and in `docs/`):
+
+| what | where | state |
+|---|---|---|
+| **HRX pins moved to AMD's `e3e6a976` line**: hrx-system `3319e536` → `d3c731e1` (our four fixes replayed plus our long-context live-out fix for ROCm/hrx-system#1535), llama.cpp `1a5dcba2` → `8d9ce2c1a` (merges AMD's `hrx-graph-develop-v2` into our line, renames the corpus predicate to `multiple_of`, bounds the ARGSORT rank) | engine #441 (merged `fce3a68`), [docs/hrx.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/hrx.md) | measured on Strix Halo against the old pins: test-backend-ops **1141/1141**, long-prompt needles **20/20 + 5/5 + 5/5**, KLD **0** and identical output on Qwen3-0.6B and ZAYA1-8B, pp512 **+4.4% / +7.8%**, tg128 **+2.5% / +2.8%**. The single MUL_MAT f32 `m=1 n=1 k=2048` case that failed once in the bump test is the same kernel on both pins (engine#370): **0 failures in 30 focused runs** (20 new pin, 10 old, warm and cold JIT cache) and **3 × 1141/1141 full-suite runs**. The hold in `config/hrx-system-hold.config` now names `d3c731e1`, so later AMD moves stay manual |
+| **DwarfStar bumped** `a7f2e1eaf36c` → `5b013dc1bb75` (upstream `fc80bd695da7` plus our 1BP v5 reader, converter and checker; old tip tagged `ds4-main-a7f2e1eaf36c`) | engine #429 (merged `353aa9d`), [docs/dwarfstar.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/dwarfstar.md) | checked on hardware: DeepSeek V4 Flash Q2, three fixed prompts at temperature 0, two reps each, **identical answers and token counts in every pairing** (new vs old pin, GGUF vs 1BP package), and `1bit serve -m <model>.1bp` routes a package to `ds4` by itself |
+| **Project Manager gains two surfaces**: `--pm-router laya` has the engine's Laya router pick the expert before the PM's first round (`pm.routes`, `pm.routes_min_confidence`, reply `pm.routing`), and `--pm-spawn-url` adds `spawn_worker(worker, box, class, task)`, which asks a local executor for a long-running agent worker | engine #434, #436, [docs/pm.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/pm.md) | both off by default; `--pm` alone is unchanged. Router: a coding request routed to `code` (score 0.41, ~174 ms) and the PM delegated through Lemonade. Spawn: the executor's accept/refusal comes back as the tool result and the PM answers either way |
+| **Census 2026-10-17** | engine #438, [docs/registry.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/registry.md) | 425,483 text-generation models, 338,650 with an architecture (2,822 architectures), **94.62% mapped**, **63.9% checked** on Strix Halo |
+| **Laya bumped**: source `ca5045a3f1fa`, checkpoint revision `7b928d828b7b` | engine #439, [docs/laya.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/laya.md) | hash-verified fetch and the Laya tests |
+| **ZAYA1-8B HRX NaN abort (engine#433) does not reproduce** | issue #433, [docs/hrx.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/hrx.md) | 0 aborts in **60 fresh loads** (20 alone, 20 beside a resident Qwen3-0.6B, 20 on the older pin `1a5dcba2`), 4 slots, unified KV, ctx 16384, 0 NaN lines. The reported 458-token tool-templated prompt cannot come from this model's template: 257 tokens with no tools, 629 with one, 726 with two, 851 with the four the game sends |
+
+**The 2026-10-01 snapshot follows, kept as history.**
 
 **Direction:** the engine is moving to **HRX (AMD's ggml-hrx, kernels in Loom) + the NPU**, as [geramyL](https://github.com/Geramy), a moderator on Lemonade's Discord, proposed; Vulkan comes out once HRX meets the gates in [RFC #213](https://github.com/1bit-MONSTER/engine/discussions/213) (decode within 10% of Vulkan on the showcase models, every Vulkan-checked architecture checked on HRX, `--mtp`/`--dflash`/`--parallel`/`--mmproj` on HRX). Until then Vulkan stays the default. **Decode gate status (2026-09-29, engine #239):** all four showcase models are within 10% of Vulkan on HRX: Qwen3.8-27B UD-Q4_K_XL 12.15 vs 12.48 (97%; was 58%), ZAYA1-8B 94 vs 93, Qwen3-0.6B 326.6 vs 357 (91.4%), Qwen3-Coder-30B-A3B 90.6 vs 93.7 (96.6%). HRX decode no longer spins a CPU core (27B at 71-76 C instead of 90-93 C). `--mtp` runs on HRX at 65-78% of Vulkan's speed (27B: 22.5/17.7/19.0 vs 34.6/24.3/24.5 tok/s); the other gates are still open. Since engine #257, `--mtp` on HRX also runs clean on every Qwen3.8-27B file: Q8_0, UD-Q5_K_XL and UD-Q6_K had aborted with NaN logits after a draft rollback.
 

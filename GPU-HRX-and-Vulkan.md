@@ -1,10 +1,38 @@
 # GPU: HRX and Vulkan
 
-The engine builds one llama.cpp, the org fork `1bit-MONSTER/llama.cpp` on branch
-`1bit/hrx-vulkan`. It follows AMD's live ggml-hrx and is pinned to the pair AMD
-tests together (`ROCm/ggml-staging-automation`), with `GGML_HRX=ON` and
-`GGML_VULKAN=ON` (`-DONEBIT_HRX=ON`, see `docs/hrx.md`). `bump-hrx.yml` moves
-both pins daily; the first bump was #13. The Radeon 8060S (gfx1151) shows up as
+**The Vulkan half of this page is history.** Until RFC #213 stage 3 one llama.cpp build carried both
+`GGML_HRX=ON` and `GGML_VULKAN=ON`; the engine now builds ggml-hrx only (HRX + HIP kernels, plus the
+CPU from the same build) and Lemonade serves other devices with its own backends. The Vulkan columns
+below are the comparison that decided HRX, kept because they are the measured record.
+
+## Pin move, 2026-10-18 (engine #441)
+
+| | old | new |
+|---|---|---|
+| `third_party/hrx-system` | `3319e536` | **`d3c731e1`** (`1bit/e3e6a976-pin-6`: AMD's `e3e6a9766ccb`, our `HRX_AQL_BLOCK_SIZE` / `HRX_COMMAND_BUFFER_MODE` knobs, engine #409, #410, #401, #6 replayed, plus our live-out fix for ROCm/hrx-system#1535) |
+| `third_party/llama.cpp` | `1a5dcba2` | **`8d9ce2c1a`** (`1bit/hrx-bump-e3e6a976`: AMD's `hrx-graph-develop-v2` `43b0ec2c4` merged into our line, the corpus predicate renamed to `multiple_of`, a bound on the ARGSORT rank) |
+
+Measured on Strix Halo against the old pins (engine #441): test-backend-ops `-b HRX0` **1141/1141**;
+`-o MUL_MAT` **347/347 ×10** on each pin; long-prompt needles **20/20** at 4732 tokens, 5/5 and 5/5 on
+the smaller probes and the 1.7B model; `hrx_long_prompt.py` 5/5; FA stress 0/20 bad; KLD **0.000000**
+with the same top token and identical perplexity on Qwen3-0.6B, Qwen3.8-27B and ZAYA1-8B; `serve --device
+hrx` 5/5 identical temp-0 outputs on two models; pp512 **+4.4%** (Qwen3-0.6B) and **+7.8%** (ZAYA1-8B),
+tg128 **+2.5%** and **+2.8%**.
+
+The one flake: `MUL_MAT(f32, m=1, n=1, k=2048)` reported `ERR 1.58e-3 > 5e-4` once in seven bump-test
+runs. It is the same kernel on both pins (`common.mul_mat.f32_f32_decode`, engine #370), and a later
+run of that case found **0 failures in 30 focused runs** (20 new pin, 10 old, warm and cold JIT cache)
+plus **3 × 1141/1141 full-suite runs**, with `journalctl -k` showing 0 ring-timeout/DeviceLost lines.
+
+Long context: the #1535 shape (a needle beyond 4.7K) passes on the new pin at **8032 tokens 5/5** and
+**16532 tokens 5/5** on Qwen3-0.6B (trained context 40960, `-c 20480`, `-np 1`), 0 NaN.
+The engine#433 ZAYA1-8B NaN abort still does not reproduce (60 fresh loads, 0 aborts).
+
+### The build this page used to describe
+
+The engine builds one llama.cpp, the org fork `1bit-MONSTER/llama.cpp`. It follows AMD's live ggml-hrx
+and is pinned to the pair AMD tests together (`ROCm/ggml-staging-automation`), with `GGML_HRX=ON`
+(`-DONEBIT_HRX=ON`, see `docs/hrx.md`). `bump-hrx.yml` moves both pins daily; the first bump was #13. The Radeon 8060S (gfx1151) shows up as
 two devices:
 
 | Device | What it is |

@@ -8,7 +8,7 @@ else's. These rules are what that cost.
    amdxdna` (for example `npu-infer/tests/run_validation_matrix.sh --reset`)
    kills every process's contexts. They see `No such device with index '0'`.
 2. **Wait for an idle NPU before a measured run.**
-   `xrt-smi examine -r aie-partitions` prints "No hardware contexts" when it is
+   `fuser /dev/accel/accel0` prints nothing when it is
    free. Record the holders during the run. A number taken next to a foreign
    context is not a measurement.
 3. **Jobs that wait for idle start together.** An idle gate lowers the odds of

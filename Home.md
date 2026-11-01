@@ -9,20 +9,30 @@ and ZINC builds were removed in RFC #213 stage 3 and the core strip). Repository
 
 ## Status (2026-11-01)
 
-**v2026.44, the first release**, is the gated candidate `rc-2026-10-31c` (engine `e7446eef3`) published byte for
-byte: `1bit-os-v2026.44.img.zst` (396,817,243 B, raw image `cd1ef96b…`, 2,395,996,160 B), `1bit-os-v2026.44.efi`
-and `lemonade-onebit-v2026.44-linux-x86_64.tar.zst`, with `SHA256SUMS`. It boots a USB stick into Lemonade Server
-with the engine on the iGPU through HRX and on the NPU; **live USB and a full install to the internal NVMe both
-passed the release check 18 checks / 0 failures** on the board with Secure Boot on (HRX chat 299.5 tok/s live,
-301.8 tok/s installed; decode bench 178.3 tok/s). The full pin set, the artifacts' sha256 and the whole gate table
-are in [`docs/releases.md`](https://github.com/1bit-MONSTER/engine/blob/main/docs/releases.md#v202644-1-nov-2026--the-first-release);
-the measurements behind them are on [[GPU HRX and Vulkan]] and [[NPU]].
+**v2026.44, the first release, is published** (Latest): candidate `rc-2026-11-01a` (engine `bcb28cc8f573`), the three
+assets published byte for byte —
 
-Known in this image, fixed in the next candidate: the boot screen scrolls the kernel log and the chooser prints a
-stale Lemonade version (#703, #704), two menus at boot with no visible DHCP/Lemonade progress and a menu font that
-is small on the panel (#705, #707), a 2 GB `/data` on the live stick (#706), no firmware boot entry from
-`1bit-install` and little install progress (#709, #710), and the stick's kernel can pick up an installed disk's data
-partition (#711). The installed appliance is still the live image on disk (#712, 1bit OS v3).
+| asset | size | sha256 |
+|---|---|---|
+| `1bit-os-v2026.44.img.zst` | 395,224,089 B | `c3a132e2a4d13fbdfac5350fedd63b59232e334a25d656e960fbba3ea64572dc` |
+| `1bit-os-v2026.44.efi` | 105,110,144 B | `57023fb8143184db9840b7bdfd25f5134f846e516dd86ffbf6260f0697b66b7a` |
+| `lemonade-onebit-v2026.44-linux-x86_64.tar.zst` | 25,061,222 B | `c6f55c73fd34406f92dcbbf2347b545686bd99dfdc52204953296fabb1c87e31` |
+
+Raw image `3c3c08c2…4b588` (2,395,996,160 B) — what a stick write is verified against. **HIP kernels only:** no DwarfStar
+backend (`ONEBIT_DS4=OFF`); DeepSeek V4.x, GLM 5.x and Qwen3.8-Flash-Next run on **HRX**, and the catalogue carries no
+`ds4` recipe. Pins: HRX `4a58da9b087d`, hrx-system `82804197bcbe`, Lemonade `2026.46.0~1.ef0f3b49`, kernel
+`7.3.0-rc4-1bit-perfopt`, 3 sealed NPU sets / 30 kernels.
+
+Gated on the hardware before it shipped: `ctest` **54/54**, ops **1959/1959**, KLD 5 models, needles 5, placement
+all-on-HRX, fa-decode 6/6, **NPU 82.03 tok/s**, **VMTEST PASS** (live boot → install → boot the installed disk,
+`INSTALLED on nvme0n1`), **VMTEST-RELEASE 10 PASS / 9 SKIP / 0 FAIL**, `sbverify` OK, stick readback = the image,
+`/data` grown to the device. Full table and the os/v2 issue list:
+[docs/releases.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/releases.md#v202644-1-nov-2026--the-first-release).
+
+Known in this image: **#709 partial** — the shipped kernel has no `efivarfs`, so the installer cannot register a
+firmware boot entry (it ships `efibootmgr`, does everything else, and says the disk boots as
+`\EFI\BOOT\BOOTX64.EFI`); the complete fix lands with 1bit OS v3 (**#712**), which is also why the installed
+appliance is still the live image on disk.
 
 **Milestones before the release** (details in each PR and in `docs/`):
 

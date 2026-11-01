@@ -10,10 +10,10 @@ and ZINC builds were removed in RFC #213 stage 3 and the core strip). Repository
 ## Status (2026-11-01)
 
 **v2026.44, the first release**, is a **draft** again (owner, 2026-11-01): the candidate that carries it (c19) has
-not yet been booted or installed on hardware. The hardware evidence below is candidate `rc-2026-10-31c`'s (engine
-`e7446eef3`) and stays labelled as such; the draft release's files are
-byte: `1bit-os-v2026.44.img.zst` (396,817,243 B, raw image `cd1ef96b…`, 2,395,996,160 B), `1bit-os-v2026.44.efi`
-and `lemonade-onebit-v2026.44-linux-x86_64.tar.zst`, with `SHA256SUMS`. It boots a USB stick into Lemonade Server
+not yet been booted or installed on hardware. **All the hardware evidence on this page is candidate c18's**
+(`rc-2026-10-31c`, engine `e7446eef3`) and is labelled that way; the current candidate's gate is VM-only until the
+owner boots the stick. The draft release's files are `1bit-os-v2026.44.img.zst`, `1bit-os-v2026.44.efi` and
+`lemonade-onebit-v2026.44-linux-x86_64.tar.zst`, with `SHA256SUMS`. It boots a USB stick into Lemonade Server
 with the engine on the iGPU through HRX and on the NPU; **live USB and a full install to the internal NVMe both
 passed the release check 18 checks / 0 failures** on the board with Secure Boot on (HRX chat 299.5 tok/s live,
 301.8 tok/s installed; decode bench 178.3 tok/s). The full pin set, the artifacts' sha256 and the whole gate table

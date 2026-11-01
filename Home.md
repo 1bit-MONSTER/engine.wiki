@@ -7,9 +7,24 @@ through HRX (other devices are Lemonade's own backends: the engine's Vulkan, ROC
 and ZINC builds were removed in RFC #213 stage 3 and the core strip). Repository docs live in
 `docs/`. This wiki records measured results, hardware facts and working practice.
 
-## Status (2026-10-18)
+## Status (2026-11-01)
 
-**This week's milestones** (details in each PR and in `docs/`):
+**v2026.44, the first release**, is the gated candidate `rc-2026-10-31c` (engine `e7446eef3`) published byte for
+byte: `1bit-os-v2026.44.img.zst` (396,817,243 B, raw image `cd1ef96b…`, 2,395,996,160 B), `1bit-os-v2026.44.efi`
+and `lemonade-onebit-v2026.44-linux-x86_64.tar.zst`, with `SHA256SUMS`. It boots a USB stick into Lemonade Server
+with the engine on the iGPU through HRX and on the NPU; **live USB and a full install to the internal NVMe both
+passed the release check 18 checks / 0 failures** on the board with Secure Boot on (HRX chat 299.5 tok/s live,
+301.8 tok/s installed; decode bench 178.3 tok/s). The full pin set, the artifacts' sha256 and the whole gate table
+are in [`docs/releases.md`](https://github.com/1bit-MONSTER/engine/blob/main/docs/releases.md#v202644-1-nov-2026--the-first-release);
+the measurements behind them are on [[GPU HRX and Vulkan]] and [[NPU]].
+
+Known in this image, fixed in the next candidate: the boot screen scrolls the kernel log and the chooser prints a
+stale Lemonade version (#703, #704), two menus at boot with no visible DHCP/Lemonade progress and a menu font that
+is small on the panel (#705, #707), a 2 GB `/data` on the live stick (#706), no firmware boot entry from
+`1bit-install` and little install progress (#709, #710), and the stick's kernel can pick up an installed disk's data
+partition (#711). The installed appliance is still the live image on disk (#712, 1bit OS v3).
+
+**Milestones before the release** (details in each PR and in `docs/`):
 
 | what | where | state |
 |---|---|---|

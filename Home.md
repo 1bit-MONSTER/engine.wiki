@@ -7,6 +7,18 @@ through HRX (other devices are Lemonade's own backends: the engine's Vulkan, ROC
 and ZINC builds were removed in RFC #213 stage 3 and the core strip). Repository docs live in
 `docs/`. This wiki records measured results, hardware facts and working practice.
 
+## 1bit OS is the Puppy Linux appliance (2026-11-02)
+
+**1bit OS is Puppy Linux**: `ResolutePup64`, built with woof-CE on the Ubuntu 26.04 "resolute" base, with
+Lemonade Server and the engine embedded in it and our MOK-signed `7.3.0-rc4-1bit-perfopt` kernel underneath.
+Headless by default (a console login, no X) with a second boot entry, `1bit OS (desktop)`, for Puppy's JWM
+desktop; `bash`, `sudo` and `apt` work; models, Lemonade's config and the SSH keys persist on the
+`1BIT-DATA` partition; Secure Boot stays on. It **booted on the Max+ 395 with Secure Boot on** on 2026-11-02:
+`puppy-check` 25 rows, **20 PASS, 5 FAIL** (the five are the cycle-12 list), Lemonade on `0.0.0.0:13305`
+answering with its key, chat **200 OK, 70.49 tok/s, TTFT 1.30 s**, **0 `amdxdna` errors**. **Nothing is
+published**: v2026.44 is still a draft and the next release carries the appliance. The `1bit-os-*` artifacts
+named below are the BusyBox `os/mini` image, which is a CI/VM target and **not** 1bit OS. See [[1bit OS]].
+
 ## Status (2026-11-01)
 
 **v2026.44, the first release**, is a **draft** again (owner, 2026-11-01): the candidate that carries it (c19) has
@@ -24,7 +36,8 @@ Known in this image, fixed in the next candidate: the boot screen scrolls the ke
 stale Lemonade version (#703, #704), two menus at boot with no visible DHCP/Lemonade progress and a menu font that
 is small on the panel (#705, #707), a 2 GB `/data` on the live stick (#706), no firmware boot entry from
 `1bit-install` and little install progress (#709, #710), and the stick's kernel can pick up an installed disk's data
-partition (#711). The installed appliance is still the live image on disk (#712, 1bit OS v3).
+partition (#711). The installed appliance is still the live image on disk in these candidates (#712); that
+is what the Puppy appliance answers - see [[1bit OS]].
 
 **Milestones before the release** (details in each PR and in `docs/`):
 
@@ -77,6 +90,8 @@ partition (#711). The installed appliance is still the live image on disk (#712,
 
 ## Pages
 
+- [[1bit OS]]: what it is (Puppy Linux, headless by default, `apt`, persistence on `1BIT-DATA`), what the
+  board run measured, the three bases in the tree, and what is not claimed yet.
 - [[NPU]]: what XDNA 2 multiplies natively (int8 x int4, no ternary), the fast
   lane, the 35B MoE on the NPU, and how to
   read an ERT timeout.

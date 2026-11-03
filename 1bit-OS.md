@@ -24,7 +24,7 @@ In QEMU, on the same build: G2 (boots on our kernel, layers its SFS), G3 (`amdxd
 
 **Nothing is published yet.** The next release carries the appliance: v2026.44 is a draft, and the `1bit-os-*` artifacts of the c18-c20 candidates are the BusyBox `os/mini` image, which is a CI/VM target and **not** 1bit OS.
 
-When it is published, the image comes from **[Hugging Face](https://huggingface.co/1bit-MONSTER/1bit-OS)**, not from the GitHub release: `1bit-os-puppy.img.xz` (2,212,389,580 B compressed, 9,128,902,656 B written) with its `SHA256SUMS`, because a GitHub release asset is capped at 2 GiB. Write it with
+When it is published, the image comes from **[Hugging Face](https://huggingface.co/1bit-MONSTER/1bit-OS)**, not from the GitHub release: `1bit-os-puppy.img.xz` (2,212,389,580 B compressed, 9,128,902,656 B written) with its `SHA256SUMS`, because a GitHub release asset is capped at 2 GiB. That repository is private until v2026.44 is published, so it answers 401 before then. Write it with
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing

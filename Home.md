@@ -15,9 +15,14 @@ Headless by default (a console login, no X) with a second boot entry, `1bit OS (
 desktop; `bash`, `sudo` and `apt` work; models, Lemonade's config and the SSH keys persist on the
 `1BIT-DATA` partition; Secure Boot stays on. It **boots on the Max+ 395 with Secure Boot on**: first on
 2026-11-02 (cycle 12: `puppy-check` 25 rows, **20 PASS, 5 FAIL**, chat **200 OK, 70.49 tok/s, TTFT 1.30 s**,
-**0 `amdxdna` errors**), and the last result **measured on the board** is cycle 24's — `puppy-check`
+**0 `amdxdna` errors**), and the last full `puppy-check` row set **measured on the board** is cycle 24's — `puppy-check`
 **42 rows: 40 PASS, 1 FAIL, 2 SKIP**, where the single FAIL was the checker's own defect rather than the
-image's. c25's and c26's board rows are **unrun**; c26's software gate on the shipping artifact is `vm-check`
+image's. Cycle 26's own board boot, on 2026-11-05, **failed before userspace** (`Waiting for partition
+[1BIT-DATA]............... failed`: init's `blkid` poll gave up at 15 s while this board's stick bound `[sda]` at
+45.7 s, [engine#1159](https://github.com/1bit-MONSTER/engine/issues/1159)), and **cycle 27** re-cuts c26 with
+`/1bit/initrd.gz` alone — a 120 s wait plus a `still waiting` line, and [engine#1160](https://github.com/1bit-MONSTER/engine/pull/1160)
+makes the build refuse an initrd under 90 s — so **c27's board boot is the row still owed**; c25's board rows
+remain unrun. The software gate on the shipping artifact is `vm-check`
 **75 PASS / 0 FAIL / 3 SKIP**. **Since cycle 20 the appliance ships no Lemonade API key**: Lemonade on
 `0.0.0.0:13305` behaves like stock Lemonade, and console menu item 1 turns a key on and prints it. **Nothing is
 published**: v2026.44 is still a draft and the next release carries the appliance. The `1bit-os-*` artifacts
@@ -26,8 +31,9 @@ named below are the BusyBox `os/mini` image, which is a CI/VM target and **not**
 ## Status (2026-11-01)
 
 > **Since this snapshot (re-measured 2026-11-05):** the release is still unpublished and still HELD by the owner's
-> order (a finished demo video on live USB → install → publish). The candidate chain has moved c19 → c26: c19, c24 and
-> the rest have since been booted on hardware (c24's board result is above; c25's and c26's board rows are unrun), and
+> order (a finished demo video on live USB → install → publish). The candidate chain has moved c19 → c27: c19, c24 and
+> the rest have since been booted on hardware (c24's board result is above, c26's board boot failed on its medium and
+> c27 re-cuts it — see the paragraph above), and
 > c26 is **COMPLETE with every software gate green** — `vm-check` 75 PASS / 0 FAIL / 3 SKIP on its shipping artifact,
 > kernel `7.4.0-rc1-1bit` with `amdxdna` `EE1F36A2B9BA294CE11AD80`. Everything below is the 2026-11-01 record and stays
 > as written.

@@ -16,11 +16,23 @@
 
 The appliance **boots on the Max+ 395 with Secure Boot on** (first on 2026-11-02, cycle 12, after an earlier attempt
 stopped at a boot-media race that cycle 11 pins to `pupsfs=1BIT-DATA` and guards with an init that cannot exit).
-The last result **measured on the board** is cycle 24's:
+The last results **measured on the board** are cycle 24's rows and, on 2026-11-05, cycle 26's own boot:
 
 - `puppy-check` **42 rows: 40 PASS, 1 FAIL, 2 SKIP** — the FAIL was the checker's own defect, and the two SKIPs are
-the expected headless ones; cycle 25's and cycle 26's board rows are **unrun**, and cycle 26's software gate on the
-shipping artifact is `vm-check` **75 PASS / 0 FAIL / 3 SKIP** (UEFI + Secure Boot)
+the expected headless ones; cycle 25's board rows are **unrun**, and cycle 26's software gate on the shipping artifact
+is `vm-check` **75 PASS / 0 FAIL / 3 SKIP** (UEFI + Secure Boot)
+- **cycle 26's board boot ran on 2026-11-05 and failed before userspace**, and the cause is the medium rather than the
+cycle: init printed `Waiting for partition [1BIT-DATA]............... failed`. Puppy's `wait_for_blkid()` polls `blkid`
+15 × 1 s and gave up at 15 s, while this board's stick — behind two resets of the JetKVM's own emulated USB
+mass-storage interface on the same xHCI controller — only bound `[sda]` at **45.7 s** (its `/data/init-fail.log`).
+c26's `vmlinuz`, `initrd.gz` and `grub.cfg` are byte-identical to c25's, so this is not a c26 regression, and every VM
+row was green because QEMU publishes the partition at ~3.7 s ([engine#1159](https://github.com/1bit-MONSTER/engine/issues/1159)).
+**Cycle 27 re-cuts c26 with one file changed**, `/1bit/initrd.gz`: the wait is **120 s** and a `still waiting` line
+prints at 15 s, and [engine#1160](https://github.com/1bit-MONSTER/engine/pull/1160) makes the image build refuse an
+initrd that waits under 90 s or waits silently. c27's gates on its frozen bytes: `vm-check` **75 PASS / 0 FAIL / 3 SKIP**,
+`usbgate.sh` **PASS** (the new row, which asserts that budget out of the shipped initrd and then boots it on USB mass
+storage), `prepare-stick.sh --check` **PASS**, and the write `READBACK: MATCH` over all 9,128,902,656 bytes. **c27's own
+board boot is the row still owed**, and it is the owner's to run
 - **no Lemonade API key**: since cycle 20 the appliance ships with a blank key, so Lemonade on `0.0.0.0:13305`
 answers like stock Lemonade, and console menu item 1 mints one and prints it
 - the catalogue carries the staged 1bit model — cycle 26 stages `Qwen3-4B-Instruct-2507-1bit` on the `onebit`
@@ -31,7 +43,7 @@ and Secure Boot on.
 
 **Nothing is published yet.** The next release carries the appliance: v2026.44 is a draft, and the `1bit-os-*` artifacts of the c18-c20 candidates are the BusyBox `os/mini` image, which is a CI/VM target and **not** 1bit OS.
 
-When it is published, the image comes from **[Hugging Face](https://huggingface.co/1bit-MONSTER/1bit-OS)**, not from the GitHub release: `1bit-os-puppy.img.xz` (2,212,389,580 B compressed, 9,128,902,656 B written) with its `SHA256SUMS`, because a GitHub release asset is capped at 2 GiB. That repository is private until v2026.44 is published, so it answers 401 before then. Write it with
+When it is published, the image comes from **[Hugging Face](https://huggingface.co/1bit-MONSTER/1bit-OS)**, not from the GitHub release: `1bit-os-puppy.img.xz` (**about 2.2 GB compressed**, 9,128,902,656 B written) with its `SHA256SUMS`, because a GitHub release asset is capped at 2 GiB. The compressed size is not quoted exactly on purpose: every cut changes it, and the figure to check is the one `ls -l` prints next to the file you downloaded, not one from a page. That repository is private until v2026.44 is published, so it answers 401 before then. Write it with
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing

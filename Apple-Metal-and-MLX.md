@@ -1,5 +1,12 @@
 # Apple: Metal and MLX
 
+# Apple: Metal and MLX
+
+> **The engine has no Metal or MLX build any more (re-checked 2026-11-05).** Those builds went with RFC #213's stage 3
+> and the core strip, together with the Vulkan, ROCm, CUDA and ZINC ones; the engine is HRX + our HIP kernels + the NPU
+> engine, and it no longer vendors Lemonade at all — it is Lemonade's `onebit` backend. So read everything below as the
+> 2026-09-23 measurement on a rented Mac, including "our vendored Lemonade v11.9", which was the tree of that time.
+
 Measured 2026-09-23 on a rented Mac: Apple M4 (10-core), 16 GB, macOS 26.6,
 Xcode with the Metal Toolchain 17F109. There are two separate paths.
 

@@ -1,5 +1,11 @@
 # NVIDIA and ZINC
 
+> **This path is out of the tree (re-checked 2026-11-05).** `third_party/zinc`, `scripts/build-zinc.sh` and
+> `docs/zinc.md` are all gone — the repository carries no file named `zinc` — because the engine is now HRX + our own
+> HIP kernels + the NPU engine, inside Lemonade, and its ZINC, Vulkan, ROCm, CUDA and Metal/MLX builds went with
+> RFC #213's stage 3 and the core strip. Everything below is the measured record from when this path ran (its pin and
+> its numbers are not current state), kept because the measurements are still the reference for that work.
+
 The engine reaches NVIDIA GPUs through [ZINC](https://github.com/zolotukhin/zinc),
 an MIT-licensed Zig GGUF engine with its own Vulkan, ROCm, CUDA and Metal
 kernels. The engine pins upstream `main` as `third_party/zinc`, builds it with

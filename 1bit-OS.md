@@ -5,22 +5,29 @@
 | what | |
 |---|---|
 | base | `ResolutePup64` (woof-CE on the Ubuntu 26.04 `resolute` base); live from the stick, or a frugal install on a disk |
-| kernel | `7.3.0-rc4-1bit-perfopt`, ours, MOK-signed, with `amdxdna` (NPU) and `ec_su_axb35` (fan and EC) signed the same way |
+| kernel | `7.4.0-rc1-1bit`, ours, MOK-signed, with `amdxdna` (NPU, the 0011v2 build, srcversion `EE1F36A2B9BA294CE11AD80` on the c26 image) and `ec_su_axb35` (fan and EC) signed the same way |
 | Secure Boot | on: shim → our MOK-signed grub → our MOK-signed kernel → our signed modules |
 | boot | **headless by default**: a console login on tty1, no X. A second boot entry, `1bit OS (desktop)`, starts Puppy's JWM desktop on the same system |
 | userland | `bash`, `sudo`, `apt`, `sshd`, `mokutil`: an ordinary Linux box, not an initramfs |
 | persistence | everything that has to last is on the `1BIT-DATA` partition, which is Puppy's save layer (`PUPMODE=12`): models, Lemonade's config and cache, SSH keys |
 | what it serves | Lemonade Server on `:13305` with its web app, its model catalogue and the engine as its `onebit` backend: the Radeon 8060S iGPU through HRX and our HIP kernels, the XDNA 2 NPU through our own runtime |
 
-## Where it stands (2026-11-02)
+## Where it stands (2026-11-05)
 
-The appliance **booted on the Max+ 395 with Secure Boot on** (cycle 10, second attempt — the first stopped at a boot-media race that cycle 11 pins to `pupsfs=1BIT-DATA` and guards with an init that cannot exit). Measured on the board:
+The appliance **boots on the Max+ 395 with Secure Boot on** (first on 2026-11-02, cycle 12, after an earlier attempt
+stopped at a boot-media race that cycle 11 pins to `pupsfs=1BIT-DATA` and guards with an init that cannot exit).
+The last result **measured on the board** is cycle 24's:
 
-- `puppy-check` **25 rows, 20 PASS, 5 FAIL** — the five are the cycle-12 list, not silence
-- Lemonade on `0.0.0.0:13305` answering with its API key; catalogue 1 model (`Qwen3-0.6B-1bit`, `onebit`)
-- chat **200 OK, 70.49 tok/s, TTFT 1.30 s**; **0 `amdxdna` errors**
+- `puppy-check` **42 rows: 40 PASS, 1 FAIL, 2 SKIP** — the FAIL was the checker's own defect, and the two SKIPs are
+the expected headless ones; cycle 25's and cycle 26's board rows are **unrun**, and cycle 26's software gate on the
+shipping artifact is `vm-check` **75 PASS / 0 FAIL / 3 SKIP** (UEFI + Secure Boot)
+- **no Lemonade API key**: since cycle 20 the appliance ships with a blank key, so Lemonade on `0.0.0.0:13305`
+answers like stock Lemonade, and console menu item 1 mints one and prints it
+- the catalogue carries the staged 1bit model — cycle 26 stages `Qwen3-4B-Instruct-2507-1bit` on the `onebit`
+backend; cycle 12's board measured chat **200 OK, 70.49 tok/s, TTFT 1.30 s** with **0 `amdxdna` errors**
 
-In QEMU, on the same build: G2 (boots on our kernel, layers its SFS), G3 (`amdxdna` and `ec_su_axb35` present, signed, verify against the enrolled MOK), G7 (the save layer persists across a reboot, `PUPMODE=12` on `1BIT-DATA`), the init guard (`panic-repro.sh`, with the boot pin and with it deliberately broken) and `vm-check` 19 PASS / 0 FAIL with Secure Boot on.
+In QEMU, on the same build: G2 (boots on our kernel, layers its SFS), G3 (`amdxdna` and `ec_su_axb35` present, signed, verify against the enrolled MOK), G7 (the save layer persists across a reboot, `PUPMODE=12` on `1BIT-DATA`), the init guard (`panic-repro.sh`, with the boot pin and with it deliberately broken) and `vm-check` with no failing row
+and Secure Boot on.
 
 **Nothing is published yet.** The next release carries the appliance: v2026.44 is a draft, and the `1bit-os-*` artifacts of the c18-c20 candidates are the BusyBox `os/mini` image, which is a CI/VM target and **not** 1bit OS.
 

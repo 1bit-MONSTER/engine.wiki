@@ -10,16 +10,27 @@ and ZINC builds were removed in RFC #213 stage 3 and the core strip). Repository
 ## 1bit OS is the Puppy Linux appliance (2026-11-02)
 
 **1bit OS is Puppy Linux**: `ResolutePup64`, built with woof-CE on the Ubuntu 26.04 "resolute" base, with
-Lemonade Server and the engine embedded in it and our MOK-signed `7.3.0-rc4-1bit-perfopt` kernel underneath.
+Lemonade Server and the engine embedded in it and our MOK-signed `7.4.0-rc1-1bit` kernel underneath.
 Headless by default (a console login, no X) with a second boot entry, `1bit OS (desktop)`, for Puppy's JWM
 desktop; `bash`, `sudo` and `apt` work; models, Lemonade's config and the SSH keys persist on the
-`1BIT-DATA` partition; Secure Boot stays on. It **booted on the Max+ 395 with Secure Boot on** on 2026-11-02:
-`puppy-check` 25 rows, **20 PASS, 5 FAIL** (the five are the cycle-12 list), Lemonade on `0.0.0.0:13305`
-answering with its key, chat **200 OK, 70.49 tok/s, TTFT 1.30 s**, **0 `amdxdna` errors**. **Nothing is
+`1BIT-DATA` partition; Secure Boot stays on. It **boots on the Max+ 395 with Secure Boot on**: first on
+2026-11-02 (cycle 12: `puppy-check` 25 rows, **20 PASS, 5 FAIL**, chat **200 OK, 70.49 tok/s, TTFT 1.30 s**,
+**0 `amdxdna` errors**), and the last result **measured on the board** is cycle 24's — `puppy-check`
+**42 rows: 40 PASS, 1 FAIL, 2 SKIP**, where the single FAIL was the checker's own defect rather than the
+image's. c25's and c26's board rows are **unrun**; c26's software gate on the shipping artifact is `vm-check`
+**75 PASS / 0 FAIL / 3 SKIP**. **Since cycle 20 the appliance ships no Lemonade API key**: Lemonade on
+`0.0.0.0:13305` behaves like stock Lemonade, and console menu item 1 turns a key on and prints it. **Nothing is
 published**: v2026.44 is still a draft and the next release carries the appliance. The `1bit-os-*` artifacts
 named below are the BusyBox `os/mini` image, which is a CI/VM target and **not** 1bit OS. See [[1bit OS]].
 
 ## Status (2026-11-01)
+
+> **Since this snapshot (re-measured 2026-11-05):** the release is still unpublished and still HELD by the owner's
+> order (a finished demo video on live USB → install → publish). The candidate chain has moved c19 → c26: c19, c24 and
+> the rest have since been booted on hardware (c24's board result is above; c25's and c26's board rows are unrun), and
+> c26 is **COMPLETE with every software gate green** — `vm-check` 75 PASS / 0 FAIL / 3 SKIP on its shipping artifact,
+> kernel `7.4.0-rc1-1bit` with `amdxdna` `EE1F36A2B9BA294CE11AD80`. Everything below is the 2026-11-01 record and stays
+> as written.
 
 **v2026.44, the first release**, is a **draft** again (owner, 2026-11-01): the candidate that carries it (c19) has
 not yet been booted or installed on hardware. **All the hardware evidence on this page is candidate c18's**

@@ -43,11 +43,11 @@ named below are the BusyBox `os/mini` image, which is a CI/VM target and **not**
 ## Status (2026-11-01)
 
 > **Since this snapshot (re-measured 2026-11-05):** the release is still unpublished and still HELD by the owner's
-> order (a finished demo video on live USB → install → publish). The candidate chain has moved c19 → c29: c19, c24 and
-> c27 have since been booted on hardware (c24's and c27's board results are above; c26's board boot failed on its
-> medium and c27's 120 s initrd wait carried it), c28 re-cuts c27 with the release-check fix that boot reded and c29
-> adds the console and installer fixes — see the paragraph above — and
-> c26 is **COMPLETE with every software gate green** — `vm-check` 75 PASS / 0 FAIL / 3 SKIP on its shipping artifact,
+> order (a finished demo video on live USB → install → publish). The candidate chain has moved c19 → c29, and what
+> each booted on hardware is now listed cycle by cycle above: c24, c27 and c28 have full board rows, c26's board boot
+> failed on its medium and c27's 120 s initrd wait carried it, c25's board rows were never run, and c29 booted only for
+> the 22:13 demo take, so a full `puppy-check` run on it is owed. c26 itself is **COMPLETE with every software gate
+> green** — `vm-check` 75 PASS / 0 FAIL / 3 SKIP on its shipping artifact,
 > kernel `7.4.0-rc1-1bit` with `amdxdna` `EE1F36A2B9BA294CE11AD80`. Everything below is the 2026-11-01 record and stays
 > as written.
 

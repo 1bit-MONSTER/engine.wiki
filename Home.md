@@ -22,12 +22,18 @@ userspace** (`Waiting for partition
 45.7 s, [engine#1159](https://github.com/1bit-MONSTER/engine/issues/1159)), and **cycle 27** re-cuts c26 with
 `/1bit/initrd.gz` alone — a 120 s wait plus a `still waiting` line, and [engine#1160](https://github.com/1bit-MONSTER/engine/pull/1160)
 makes the build refuse an initrd under 90 s. **c27 then booted this board** (the same slow-medium shape that killed
-c26: `sda1 sda2` at 3.86 s, boot to Lemonade serving in **50 s**), and its `puppy-check` is the newest full row set
-**measured on the board**: **51 rows, 43 green, 1 FAIL, 7 SKIP**. The FAIL was `u4-release-check : no RESULT line` —
+c26: `sda1 sda2` at 3.86 s, boot to Lemonade serving in **50 s**), and its `puppy-check` measured **51 rows, 43 green,
+1 FAIL, 7 SKIP**. The FAIL was `u4-release-check : no RESULT line` —
 the release check's own bug (`PPID=$!` is a readonly bash builtin), which also left a 1000-token chat in the NPU
 driver and cost that boot one TDR; the first, uninterrupted run was fully green (NPU chat **94.26 tok/s**, ladder
-400/600/1000 all answered). **c28** is c27 plus that fix and is **not yet booted on the board**; **c29** adds the
-console and installer fixes and is cut, unreleased. Cycle 25's board rows remain unrun. The software gate on the
+400/600/1000 all answered). **c28** is c27 plus that fix and **booted the board at 19:42 on 5 Nov**: **52 rows, 49
+green, 3 FAIL, 2 SKIP**, boot to serving in 50 s, NPU 94.9–98.0 and HRX 85.4–87.1 tok/s — the three reds being a
+non-streamed NPU chat the release check saw get no HTTP status, that check's own follow-up run on the same wedge
+(`code 102`, one TDR), and `u9-degraded`'s first real firing.
+**c29** adds the
+console and installer fixes, is cut, unreleased, and booted the board at 22:13 for the demo take (one `code 614` NPU
+turn, recovered to the fallback) — not a `puppy-check` run, so a full row set on it is still owed. Cycle 25's board
+rows remain unrun. The software gate on the
 shipping artifact is `vm-check`
 **75 PASS / 0 FAIL / 3 SKIP**. **Since cycle 20 the appliance ships no Lemonade API key**: Lemonade on
 `0.0.0.0:13305` behaves like stock Lemonade, and console menu item 1 turns a key on and prints it. **Nothing is

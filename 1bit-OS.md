@@ -33,7 +33,7 @@ initrd that waits under 90 s or waits silently. c27's gates on its frozen bytes:
 `usbgate.sh` **PASS** (the new row, which asserts that budget out of the shipped initrd and then boots it on USB mass
 storage), `prepare-stick.sh --check` **PASS**, and the write `READBACK: MATCH` over all 9,128,902,656 bytes.
 - **c27 booted this board on 2026-11-05** — `sda1 sda2` at 3.86 s (the same slow-medium shape that killed c26), boot to
-Lemonade serving in **50 s** — and its `puppy-check` is the newest full row set measured on the board: **51 rows, 43
+Lemonade serving in **50 s** — and its `puppy-check` measured **51 rows, 43
 green, 1 FAIL, 7 SKIP**. The FAIL is `u4-release-check : no RESULT line; rc=1`: the release check died at line 1244 on
 `PPID=$!`, a readonly bash builtin, which left its 1000-token chat in the NPU driver, so the next backend's requests came
 back `code 102` behind 33 `aie2_hwctx_init … ret -19` lines and one TDR followed at kernel 319.2 s
@@ -43,10 +43,15 @@ after evict and reload, the 400/600/1000 ladder answered and the queue row PASS;
 READY (RAG 3/3, game 5/5, picture). The five `u9-*` SKIPs were the checker's own path bug (`/data/logs/<stamp>-<bootid>`
 against `/data/logs/<bootid>`), fixed the same night
 - **cycle 28** is c27's bytes with that one fix (`1bit-release-check` `5b2f5cc0…` for `729e5a1d…`; kernel, `zdrv` and
-`/1bit/initrd.gz` byte-identical) and is **not yet booted on the board**; its VM `usbbootgate` passed, including the
-image's own release check `RESULT: PASS (25 checks, no failures)`. **cycle 29** composes c28 with the console and
+`/1bit/initrd.gz` byte-identical) and **booted the board at 19:42 on 5 Nov**: `puppy-check` **52 rows: 49 PASS, 3 FAIL,
+2 SKIP**, boot to Lemonade serving in 50 s, NPU 94.9–98.0 and HRX 85.4–87.1 tok/s (its VM `usbbootgate` had already
+passed, including the image's own release check `RESULT: PASS (25 checks, no failures)`). The three reds are a
+non-streamed NPU chat the release check saw get no HTTP status, that check's own follow-up run on the same wedge
+(`code 102`, one TDR), and `u9-degraded`'s first real firing. **cycle 29**
+composes c28 with the console and
 installer fixes (`1bit-install`'s re-install chain, `1bit-selftest` now shipped, the Install menu row, `extra_models_dir`)
-and is cut but not released; its board boot is likewise owed
+and is cut but not released; it booted the board at 22:13 for the demo take (one `code 614` NPU turn, recovered to the
+fallback), which is not a `puppy-check` run, so a full row set on c29 is still owed
 - **no Lemonade API key**: since cycle 20 the appliance ships with a blank key, so Lemonade on `0.0.0.0:13305`
 answers like stock Lemonade, and console menu item 1 mints one and prints it
 - the catalogue carries the staged 1bit model — cycle 26 stages `Qwen3-4B-Instruct-2507-1bit` on the `onebit`

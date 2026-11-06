@@ -16,7 +16,7 @@
 
 The appliance **boots on the Max+ 395 with Secure Boot on** (first on 2026-11-02, cycle 12, after an earlier attempt
 stopped at a boot-media race that cycle 11 pins to `pupsfs=1BIT-DATA` and guards with an init that cannot exit).
-The last results **measured on the board** are cycle 24's rows and, on 2026-11-05, cycle 26's own boot:
+The last results **measured on the board** are cycle 27's (2026-11-05) and, before them, cycle 24's:
 
 - `puppy-check` **42 rows: 40 PASS, 1 FAIL, 2 SKIP** — the FAIL was the checker's own defect, and the two SKIPs are
 the expected headless ones; cycle 25's board rows are **unrun**, and cycle 26's software gate on the shipping artifact
@@ -31,8 +31,22 @@ row was green because QEMU publishes the partition at ~3.7 s ([engine#1159](http
 prints at 15 s, and [engine#1160](https://github.com/1bit-MONSTER/engine/pull/1160) makes the image build refuse an
 initrd that waits under 90 s or waits silently. c27's gates on its frozen bytes: `vm-check` **75 PASS / 0 FAIL / 3 SKIP**,
 `usbgate.sh` **PASS** (the new row, which asserts that budget out of the shipped initrd and then boots it on USB mass
-storage), `prepare-stick.sh --check` **PASS**, and the write `READBACK: MATCH` over all 9,128,902,656 bytes. **c27's own
-board boot is the row still owed**, and it is the owner's to run
+storage), `prepare-stick.sh --check` **PASS**, and the write `READBACK: MATCH` over all 9,128,902,656 bytes.
+- **c27 booted this board on 2026-11-05** — `sda1 sda2` at 3.86 s (the same slow-medium shape that killed c26), boot to
+Lemonade serving in **50 s** — and its `puppy-check` is the newest full row set measured on the board: **51 rows, 43
+green, 1 FAIL, 7 SKIP**. The FAIL is `u4-release-check : no RESULT line; rc=1`: the release check died at line 1244 on
+`PPID=$!`, a readonly bash builtin, which left its 1000-token chat in the NPU driver, so the next backend's requests came
+back `code 102` behind 33 `aie2_hwctx_init … ret -19` lines and one TDR followed at kernel 319.2 s
+([engine#1177](https://github.com/1bit-MONSTER/engine/pull/1177)). Before that death the run was fully green: NPU chat
+**94.26 tok/s**, `chat-npu` 98.27, `chat-hrx` 82.83, a 512-token follow-up with `TDRs 0 → 0 → 0 → 0`, a 296-chunk stream
+after evict and reload, the 400/600/1000 ladder answered and the queue row PASS; the demo rehearsal on that boot was
+READY (RAG 3/3, game 5/5, picture). The five `u9-*` SKIPs were the checker's own path bug (`/data/logs/<stamp>-<bootid>`
+against `/data/logs/<bootid>`), fixed the same night
+- **cycle 28** is c27's bytes with that one fix (`1bit-release-check` `5b2f5cc0…` for `729e5a1d…`; kernel, `zdrv` and
+`/1bit/initrd.gz` byte-identical) and is **not yet booted on the board**; its VM `usbbootgate` passed, including the
+image's own release check `RESULT: PASS (25 checks, no failures)`. **cycle 29** composes c28 with the console and
+installer fixes (`1bit-install`'s re-install chain, `1bit-selftest` now shipped, the Install menu row, `extra_models_dir`)
+and is cut but not released; its board boot is likewise owed
 - **no Lemonade API key**: since cycle 20 the appliance ships with a blank key, so Lemonade on `0.0.0.0:13305`
 answers like stock Lemonade, and console menu item 1 mints one and prints it
 - the catalogue carries the staged 1bit model — cycle 26 stages `Qwen3-4B-Instruct-2507-1bit` on the `onebit`

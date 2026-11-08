@@ -33,9 +33,9 @@ non-streamed NPU chat the release check saw get no HTTP status, that check's own
 **c29** adds the
 console and installer fixes, is cut, unreleased, and booted the board at 22:13 for the demo take (one `code 614` NPU
 turn, recovered to the fallback) — not a `puppy-check` run, so a full row set on it is still owed. Cycle 25's board
-rows remain unrun. The software gate on the
-shipping artifact is `vm-check`
-**75 PASS / 0 FAIL / 3 SKIP**. **Since cycle 20 the appliance ships no Lemonade API key**: Lemonade on
+rows remain unrun. Cycle 31's image bytes (`666c8ab5`, `rc-2026-11-06-c31`) measure `vm-check` **76 PASS / 1 FAIL /
+4 SKIP** over two runs, where the red is a known flaky console-scrape row (a different row each run) and the console rows
+that matter passed in both. **Since cycle 20 the appliance ships no Lemonade API key**: Lemonade on
 `0.0.0.0:13305` behaves like stock Lemonade, and console menu item 1 turns a key on and prints it. **Nothing is
 published**: v2026.44 is still a draft and the next release carries the appliance. The `1bit-os-*` artifacts
 named below are the BusyBox `os/mini` image, which is a CI/VM target and **not** 1bit OS. See [[1bit OS]].

@@ -18,7 +18,7 @@ The appliance **boots on the Max+ 395 with Secure Boot on** (first on 2026-11-02
 stopped at a boot-media race that cycle 11 pins to `pupsfs=1BIT-DATA` and guards with an init that cannot exit).
 The last results **measured on the board** are cycle 27's (2026-11-05) and, before them, cycle 24's:
 
-- `puppy-check` **42 rows: 40 PASS, 1 FAIL, 2 SKIP** — the FAIL was the checker's own defect, and the two SKIPs are
+- `puppy-check` **42 rows, 1 FAIL, 2 SKIP** — the FAIL was the checker's own defect, and the two SKIPs are
 the expected headless ones; cycle 25's board rows are **unrun**, and cycle 26's software gate on the shipping artifact
 is `vm-check` **75 PASS / 0 FAIL / 3 SKIP** (UEFI + Secure Boot)
 - **cycle 26's board boot ran on 2026-11-05 and failed before userspace**, and the cause is the medium rather than the

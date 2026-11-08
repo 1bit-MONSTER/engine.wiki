@@ -15,7 +15,7 @@ Headless by default (a console login, no X) with a second boot entry, `1bit OS (
 desktop; `bash`, `sudo` and `apt` work; models, Lemonade's config and the SSH keys persist on the
 `1BIT-DATA` partition; Secure Boot stays on. It **boots on the Max+ 395 with Secure Boot on**: first on
 2026-11-02 (cycle 12: `puppy-check` 25 rows, **20 PASS, 5 FAIL**, chat **200 OK, 70.49 tok/s, TTFT 1.30 s**,
-**0 `amdxdna` errors**); cycle 24's full row set was `puppy-check` **42 rows: 40 PASS, 1 FAIL, 2 SKIP**, the single
+**0 `amdxdna` errors**); cycle 24's full row set was `puppy-check` **42 rows, 1 FAIL, and 2 SKIP**, the single
 FAIL being the checker's own defect rather than the image's. Cycle 26's own board boot, on 2026-11-05, **failed before
 userspace** (`Waiting for partition
 [1BIT-DATA]............... failed`: init's `blkid` poll gave up at 15 s while this board's stick bound `[sda]` at

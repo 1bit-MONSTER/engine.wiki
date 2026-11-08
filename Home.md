@@ -26,8 +26,8 @@ c26: `sda1 sda2` at 3.86 s, boot to Lemonade serving in **50 s**), and its `pupp
 1 FAIL, 7 SKIP**. The FAIL was `u4-release-check : no RESULT line` —
 the release check's own bug (`PPID=$!` is a readonly bash builtin), which also left a 1000-token chat in the NPU
 driver and cost that boot one TDR; the first, uninterrupted run was fully green (NPU chat **94.26 tok/s**, ladder
-400/600/1000 all answered). **c28** is c27 plus that fix and **booted the board at 19:42 on 5 Nov**: **52 rows, 49
-green, 3 FAIL, 2 SKIP**, boot to serving in 50 s, NPU 94.9–98.0 and HRX 85.4–87.1 tok/s — the three reds being a
+400/600/1000 all answered). **c28** is c27 plus that fix and **booted the board at 19:42 on 5 Nov**: **52 rows, 47
+green, 3 FAIL, 2 SKIP**, boot to serving in 51.5 s, NPU 94.9–98.0 and HRX 85.4–87.1 tok/s — the three reds being a
 non-streamed NPU chat the release check saw get no HTTP status, that check's own follow-up run on the same wedge
 (`code 102`, one TDR), and `u9-degraded`'s first real firing.
 **c29** adds the

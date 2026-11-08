@@ -43,8 +43,8 @@ after evict and reload, the 400/600/1000 ladder answered and the queue row PASS;
 READY (RAG 3/3, game 5/5, picture). The five `u9-*` SKIPs were the checker's own path bug (`/data/logs/<stamp>-<bootid>`
 against `/data/logs/<bootid>`), fixed the same night
 - **cycle 28** is c27's bytes with that one fix (`1bit-release-check` `5b2f5cc0…` for `729e5a1d…`; kernel, `zdrv` and
-`/1bit/initrd.gz` byte-identical) and **booted the board at 19:42 on 5 Nov**: `puppy-check` **52 rows: 49 PASS, 3 FAIL,
-2 SKIP**, boot to Lemonade serving in 50 s, NPU 94.9–98.0 and HRX 85.4–87.1 tok/s (its VM `usbbootgate` had already
+`/1bit/initrd.gz` byte-identical) and **booted the board at 19:42 on 5 Nov**: `puppy-check` **52 rows: 47 PASS, 3 FAIL,
+2 SKIP**, boot to Lemonade serving in 51.5 s, NPU 94.9–98.0 and HRX 85.4–87.1 tok/s (its VM `usbbootgate` had already
 passed, including the image's own release check `RESULT: PASS (25 checks, no failures)`). The three reds are a
 non-streamed NPU chat the release check saw get no HTTP status, that check's own follow-up run on the same wedge
 (`code 102`, one TDR), and `u9-degraded`'s first real firing. **cycle 29**

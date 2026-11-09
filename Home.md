@@ -35,15 +35,21 @@ console and installer fixes, is cut, unreleased, and booted the board at 22:13 f
 turn, recovered to the fallback) — not a `puppy-check` run, so a full row set on it is still owed. Cycle 25's board
 rows remain unrun. Cycle 31's image bytes (`666c8ab5`, `rc-2026-11-06-c31`) measure `vm-check` **76 PASS / 1 FAIL /
 4 SKIP** over two runs, where the red is a known flaky console-scrape row (a different row each run) and the console rows
-that matter passed in both. **Since cycle 20 the appliance ships no Lemonade API key**: Lemonade on
+that matter passed in both.
+**The install gate was measured on c33's frozen pair (2026-11-08)**: `vminstall-test.sh` installed the appliance onto a disk,
+booted **that disk with no stick present**, and the *installed* tree's own release check passed — `RESULT: PASS (29 checks)`,
+9 rows at the top level, 0 FAIL, 0 SKIP — with `/data` taking **97 %** of its 1BIT-DATA partition and kernel `7.4.0-rc1-1bit`.
+It is a **VM**: the one row it cannot answer is the loaded `amdxdna` srcversion, because a VM has no NPU, and the script says so
+rather than passing it. So the install path is proven off the medium; the install onto the board's own disk is still the owner's.
+**Since cycle 20 the appliance ships no Lemonade API key**: Lemonade on
 `0.0.0.0:13305` behaves like stock Lemonade, and console menu item 1 turns a key on and prints it. **Nothing is
 published**: v2026.44 is still a draft and the next release carries the appliance. The `1bit-os-*` artifacts
 named below are the BusyBox `os/mini` image, which is a CI/VM target and **not** 1bit OS. See [[1bit OS]].
 
 ## Status (2026-11-01)
 
-> **Since this snapshot (re-measured 2026-11-05):** the release is still unpublished and still HELD by the owner's
-> order (a finished demo video on live USB → install → publish). The candidate chain has moved c19 → c29, and what
+> **Since this snapshot (re-measured 2026-11-09):** the release is still unpublished and still HELD by the owner's
+> order (a finished demo video on live USB → install → publish). The candidate chain has moved **c19 → c33**, and what
 > each booted on hardware is now listed cycle by cycle above: c24, c27 and c28 have full board rows, c26's board boot
 > failed on its medium and c27's 120 s initrd wait carried it, c25's board rows were never run, and c29 booted only for
 > the 22:13 demo take, so a full `puppy-check` run on it is owed. c26 itself is **COMPLETE with every software gate

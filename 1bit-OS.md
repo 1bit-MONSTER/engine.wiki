@@ -85,6 +85,9 @@ The initramfs cannot grow a package manager or a persistent layer: everything is
 
 ## What is still the board's, and not claimed
 
-- the install to the board's own internal disk, and the boot from it with the stick out (QEMU has done both)
+- the install to the board's own internal disk, and the boot from it with the stick out — the **VM install gate passed on
+  c33's pair (2026-11-08)**: installed onto a disk, booted with no stick, the installed tree's own release check
+  `RESULT: PASS (29 checks)`, `/data` at 97 % of its partition; the loaded `amdxdna` srcversion is the row a VM cannot
+  answer, so that one is the board's
 - the HRX catalogue in the appliance: 1 model today, where the c20 image listed 23 HRX + 4 NPU `onebit` entries
 - the NPU through Lemonade, the desktop on the JetKVM console, and the device rows of `puppy-check`

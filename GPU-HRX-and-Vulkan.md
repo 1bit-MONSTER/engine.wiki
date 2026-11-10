@@ -46,7 +46,15 @@ including our Q4NX kernels, is kept on the fork's `1bit/hrx2-archive` branch.
 ## Measured
 
 Qwen3-0.6B, llama-bench pp512 / tg128 tok/s, 2026-09-23, llama.cpp `f1a0aca`,
-hrx-system `51b1739`:
+hrx-system `51b1739`.
+
+**The choices these numbers implied are also 2026-09-23, and two of them can no longer be followed.** The bullets below say
+"use Vulkan0" for the sub-4-bit files and that Vulkan0 "stays the default for plain GGUFs": `--device vulkan` is not a route
+in this engine any more — `1bit serve --device vulkan` exits at once, and Lemonade serves Vulkan with its own backend
+([docs/lemonade.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/lemonade.md#vulkan-rocm-metal-and-cuda-are-lemonades)) —
+and every ggml weight type now runs on HRX, including the sub-4-bit ones that failed here
+([docs/models.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/models.md),
+[docs/hrx.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/hrx.md)). Below is that day's table, kept as the record:
 
 | File | Vulkan0 | HRX0 | previous HRX20 (tg) |
 |---|---|---|---|
@@ -117,9 +125,10 @@ qwen3moe, qwen35moe, deepseek2, minicpm and llama; `registry/checked.json`). The
 ### ZAYA1-8B (Zyphra) on all three GPU devices (2026-09-25)
 
 Zyphra trained ZAYA1 on AMD Instinct GPUs; upstream llama.cpp has no ZAYA (its draft,
-ggml-org/llama.cpp#23112, closed on 2026-09-05). It runs from our llama.cpp
-(1bit-MONSTER/llama.cpp #2, #5; engine #107), converted with our converter, on Vulkan, HRX and ROCm.
-`1bit serve --device vulkan` routes it to our build automatically.
+ggml-org/llama.cpp#23112, closed on 2026-09-05). It ran from our llama.cpp
+(1bit-MONSTER/llama.cpp #2, #5; engine #107), converted with our converter, on Vulkan, HRX and ROCm — three routes at
+the time. Today it runs on HRX like every other GGUF: `--device vulkan` and `--device rocm` exit at once (the note under
+"Measured" above says which of this page's advice no longer applies).
 
 Q4_K_M (5.17 GiB), llama-bench pp512 / tg128 tok/s, perplexity on the engine docs (c=512):
 

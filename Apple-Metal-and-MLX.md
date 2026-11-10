@@ -1,7 +1,5 @@
 # Apple: Metal and MLX
 
-# Apple: Metal and MLX
-
 > **The engine has no Metal or MLX build any more (re-checked 2026-11-05).** Those builds went with RFC #213's stage 3
 > and the core strip, together with the Vulkan, ROCm, CUDA and ZINC ones; the engine is HRX + our HIP kernels + the NPU
 > engine, and it no longer vendors Lemonade at all — it is Lemonade's `onebit` backend. So read everything below as the

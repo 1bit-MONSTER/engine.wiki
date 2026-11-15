@@ -42,6 +42,21 @@ named below are the BusyBox `os/mini` image, which is a CI/VM target and **not**
 
 ## Status (2026-11-01)
 
+> **Since this snapshot (2026-11-15):** v2026.44 is **still a draft and still held** by the owner; nothing is tagged.
+> What changed on 13-15 Nov:
+> - **Bosgame BeyondMax (AXB35-02) USB:** every external USB-A and Type-C port enumerates once the keep-awake rule holds the
+>   board's xHCI controllers awake. This was plug-tested on hardware on 2026-11-14 (BIOS 1.10). USB4/Thunderbolt devices,
+>   and a 1bit OS boot with the rule loaded from the image, are not tested yet
+>   ([`docs/axb35-usb-ports.md`](https://github.com/1bit-MONSTER/engine/blob/main/docs/axb35-usb-ports.md), engine#823).
+> - **MTP:** the drafter no longer crashes on the first request to a GGUF that carries its own MTP head (engine#2433, fixed
+>   by the llama.cpp pin in engine#2431).
+> - **Pins:** the gpu-kernels pin moved twice and the llama.cpp pin once, each through the hardware gate (engine#2449,
+>   engine#2453, engine#2461).
+> - **CI:** more `tools/ci` gates now check the tree before merge.
+> - **Issues:** 6 engine issues are open.
+>
+> The notes below are the earlier records and stay as written.
+
 > **Since this snapshot (re-measured 2026-11-05):** the release is still unpublished and still HELD by the owner's
 > order (a finished demo video on live USB → install → publish). The candidate chain has moved c19 → c29, and what
 > each booted on hardware is now listed cycle by cycle above: c24, c27 and c28 have full board rows, c26's board boot

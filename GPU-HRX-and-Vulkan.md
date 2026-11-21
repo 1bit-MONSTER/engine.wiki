@@ -5,6 +5,11 @@
 CPU from the same build) and Lemonade serves other devices with its own backends. The Vulkan columns
 below are the comparison that decided HRX, kept because they are the measured record.
 
+**2026-11-21: the GPU route is moving to Loom** (AMD's Loom model programs on HRX, served by
+`loom-serve` behind `1bit serve`), one model at a time once each passes an A/B and accuracy check
+([engine#3158](https://github.com/1bit-MONSTER/engine/issues/3158); [Home](Home)). No model has
+moved yet. Every number on this page is the llama.cpp route, which stays as the fallback.
+
 ## Pin move, 2026-10-18 (engine #441)
 
 | | old | new |

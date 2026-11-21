@@ -7,6 +7,30 @@ through HRX (other devices are Lemonade's own backends: the engine's Vulkan, ROC
 and ZINC builds were removed in RFC #213 stage 3 and the core strip). Repository docs live in
 `docs/`. This wiki records measured results, hardware facts and working practice.
 
+## GPU direction: moving to Loom (2026-11-21)
+
+The engine's GPU route is moving to **Loom**: AMD's Loom model programs on the HRX runtime
+([ROCm/hrx-system](https://github.com/ROCm/hrx-system),
+[ROCm/hrx-loom-library](https://github.com/ROCm/hrx-loom-library); model cards by
+[loom-fun](https://github.com/loom-fun), Jeremy Fowers and Daniel Holanda), served by `loom-serve`
+behind `1bit serve`. On strixhalo (Ryzen AI MAX+ 395, `gfx1151`) straight Loom beat our llama.cpp
+fork with its HIP kernels on every model compared.
+
+- **Per model, gated**: a model moves only after an interleaved A/B and an accuracy check (greedy
+  agreement, KL divergence where available) against the current route
+  ([engine#3158](https://github.com/1bit-MONSTER/engine/issues/3158)).
+- **State**: no model has moved yet; `loom-serve` behind `1bit serve` is in progress. Coverage is
+  [engine#3156](https://github.com/1bit-MONSTER/engine/issues/3156); models with no Loom card get
+  programs written with loom-skills and weaver. Handing hybrid NPU prefill's KV cache to Loom
+  decode is [engine#3157](https://github.com/1bit-MONSTER/engine/issues/3157).
+- **Fallback**: the llama.cpp fork with ggml-hrx and the private HIP kernels stays for models
+  without a Loom program, with no new kernel work
+  ([engine#679](https://github.com/1bit-MONSTER/engine/issues/679) and
+  [engine#3103](https://github.com/1bit-MONSTER/engine/issues/3103) are parked).
+- **Unchanged**: the NPU engine, the hybrid route, Lemonade as the parent, and 1bit OS.
+
+Every GPU number on this wiki so far was measured on the llama.cpp route.
+
 ## 1bit OS is the Puppy Linux appliance (2026-11-02)
 
 **1bit OS is Puppy Linux**: `ResolutePup64`, built with woof-CE on the Ubuntu 26.04 "resolute" base, with

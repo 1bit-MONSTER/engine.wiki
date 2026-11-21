@@ -10,7 +10,7 @@
 | boot | **headless by default**: a console login on tty1, no X. A second boot entry, `1bit OS (desktop)`, starts Puppy's JWM desktop on the same system |
 | userland | `bash`, `sudo`, `apt`, `sshd`, `mokutil`: an ordinary Linux box, not an initramfs |
 | persistence | everything that has to last is on the `1BIT-DATA` partition, which is Puppy's save layer (`PUPMODE=12`): models, Lemonade's config and cache, SSH keys |
-| what it serves | Lemonade Server on `:13305` with its web app, its model catalogue and the engine as its `onebit` backend: the Radeon 8060S iGPU through HRX and our HIP kernels, the XDNA 2 NPU through our own runtime |
+| what it serves | Lemonade Server on `:13305` with its web app, its model catalogue and the engine as its `onebit` backend: the Radeon 8060S iGPU through HRX and our HIP kernels (the GPU route is moving to Loom per model, [Home](Home)), the XDNA 2 NPU through our own runtime |
 
 ## Where it stands (2026-11-05)
 

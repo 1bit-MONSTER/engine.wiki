@@ -50,6 +50,15 @@ kernels and related research, and internal operations of our build machines.
 | Hybrid NPU prefill to Loom decode KV handover (#3157): needs a Loom feature | blocked | 5 % | 2026-11-22 | 2026-12-19 |
 | Full-precision small models, fast | in-progress | 5 % | 2026-11-29 | 2026-12-19 |
 
+## Planned platforms
+
+| workstream | status | issue |
+|---|---|---|
+| NVIDIA GPUs (CUDA) in the single `1bit` binary | planned (owner direction, 2026-12-05) | [#3883](https://github.com/1bit-MONSTER/engine/issues/3883) |
+| Apple silicon (Metal) in the single `1bit` binary | planned (owner direction, 2026-12-05) | [#3883](https://github.com/1bit-MONSTER/engine/issues/3883) |
+
+AMD (HRX, our HIP and Loom kernels, the NPU) stays the main line. The CUDA and Metal rows are on the roadmap with no dates yet.
+
 ## Completed
 
 | workstream | status | progress | start | end |

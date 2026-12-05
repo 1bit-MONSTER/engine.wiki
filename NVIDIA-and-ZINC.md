@@ -1,5 +1,7 @@
 # NVIDIA and ZINC
 
+> **Back on the roadmap (2026-12-05):** NVIDIA (CUDA) and Apple (Metal) are planned for the single `1bit` binary; see [#3883](https://github.com/1bit-MONSTER/engine/issues/3883). The record below is from the earlier build.
+>
 > **This path is out of the tree (re-checked 2026-11-05).** `third_party/zinc`, `scripts/build-zinc.sh` and
 > `docs/zinc.md` are all gone — the repository carries no file named `zinc` — because the engine is now HRX + our own
 > HIP kernels + the NPU engine, inside Lemonade, and its ZINC, Vulkan, ROCm, CUDA and Metal/MLX builds went with

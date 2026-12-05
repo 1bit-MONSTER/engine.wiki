@@ -13,7 +13,7 @@ The engine's GPU route is moving to **Loom**: AMD's Loom model programs on the H
 ([ROCm/hrx-system](https://github.com/ROCm/hrx-system),
 [ROCm/hrx-loom-library](https://github.com/ROCm/hrx-loom-library); model cards by
 [loom-fun](https://github.com/loom-fun), Jeremy Fowers and Daniel Holanda), served by `loom-serve`
-behind `1bit serve`. On strixhalo (Ryzen AI MAX+ 395, `gfx1151`) straight Loom beat our llama.cpp
+behind `1bit serve`. On a Strix Halo box (Ryzen AI MAX+ 395, `gfx1151`) straight Loom beat our llama.cpp
 fork with its HIP kernels on every model compared.
 
 - **Per model, gated**: a model moves only after an interleaved A/B and an accuracy check (greedy
@@ -23,7 +23,7 @@ fork with its HIP kernels on every model compared.
   [engine#3156](https://github.com/1bit-MONSTER/engine/issues/3156); models with no Loom card get
   programs written with loom-skills and weaver. Handing hybrid NPU prefill's KV cache to Loom
   decode is [engine#3157](https://github.com/1bit-MONSTER/engine/issues/3157).
-- **Fallback**: the llama.cpp fork with ggml-hrx and the private HIP kernels stays for models
+- **Fallback**: the llama.cpp fork with ggml-hrx and our HIP kernels stays for models
   without a Loom program, with no new kernel work
   ([engine#679](https://github.com/1bit-MONSTER/engine/issues/679) and
   [engine#3103](https://github.com/1bit-MONSTER/engine/issues/3103) are parked).
@@ -57,7 +57,7 @@ non-streamed NPU chat the release check saw get no HTTP status, that check's own
 **c29** adds the
 console and installer fixes, is cut, unreleased, and booted the board at 22:13 for the demo take (one `code 614` NPU
 turn, recovered to the fallback) — not a `puppy-check` run, so a full row set on it is still owed. Cycle 25's board
-rows remain unrun. Cycle 31's image bytes (`666c8ab5`, `rc-2026-11-06-c31`) measure `vm-check` **76 PASS / 1 FAIL /
+rows remain unrun. Cycle 31's image measures `vm-check` **76 PASS / 1 FAIL /
 4 SKIP** over two runs, where the red is a known flaky console-scrape row (a different row each run) and the console rows
 that matter passed in both. **Since cycle 20 the appliance ships no Lemonade API key**: Lemonade on
 `0.0.0.0:13305` behaves like stock Lemonade, and console menu item 1 turns a key on and prints it. **Nothing is
@@ -66,7 +66,7 @@ named below are the BusyBox `os/mini` image, which is a CI/VM target and **not**
 
 ## Status (2026-11-01)
 
-> **Since this snapshot (2026-11-15):** v2026.44 is **still a draft and still held** by the owner; nothing is tagged.
+> **Since this snapshot (2026-11-15):** v2026.44 is **still a draft**; nothing is tagged.
 > What changed on 13-15 Nov:
 > - **Bosgame BeyondMax (AXB35-02) USB:** every external USB-A and Type-C port enumerates once the keep-awake rule holds the
 >   board's xHCI controllers awake. This was plug-tested on hardware on 2026-11-14 (BIOS 1.10). USB4/Thunderbolt devices,
@@ -81,20 +81,19 @@ named below are the BusyBox `os/mini` image, which is a CI/VM target and **not**
 >
 > The notes below are the earlier records and stay as written.
 
-> **Since this snapshot (re-measured 2026-11-05):** the release is still unpublished and still HELD by the owner's
-> order (a finished demo video on live USB → install → publish). The candidate chain has moved c19 → c29, and what
+> **Since this snapshot (re-measured 2026-11-05):** the release is still unpublished, pending a finished
+> live USB → install → publish run. The candidate chain has moved c19 → c29, and what
 > each booted on hardware is now listed cycle by cycle above: c24, c27 and c28 have full board rows, c26's board boot
 > failed on its medium and c27's 120 s initrd wait carried it, c25's board rows were never run, and c29 booted only for
 > the 22:13 demo take, so a full `puppy-check` run on it is owed. c26 itself is **COMPLETE with every software gate
 > green** — `vm-check` 75 PASS / 0 FAIL / 3 SKIP on its shipping artifact,
-> kernel `7.4.0-rc1-1bit` with `amdxdna` `EE1F36A2B9BA294CE11AD80`. Everything below is the 2026-11-01 record and stays
+> kernel `7.4.0-rc1-1bit` with `amdxdna`. Everything below is the 2026-11-01 record and stays
 > as written.
 
-**v2026.44, the first release**, is a **draft** again (owner, 2026-11-01): the candidate that carries it (c19) has
+**v2026.44, the first release**, is a **draft** again (2026-11-01): the candidate that carries it (c19) has
 not yet been booted or installed on hardware. **All the hardware evidence on this page is candidate c18's**
-(`rc-2026-10-31c`, engine `e7446eef3`) and is labelled that way; the current candidate's gate is VM-only until the
-owner boots the stick. The draft release's files are `1bit-os-v2026.44.img.zst`, `1bit-os-v2026.44.efi` and
-`lemonade-onebit-v2026.44-linux-x86_64.tar.zst`, with `SHA256SUMS`. It boots a USB stick into Lemonade Server
+and is labelled that way; the current candidate's gate is VM-only until the
+stick is booted on hardware. It boots a USB stick into Lemonade Server
 with the engine on the iGPU through HRX and on the NPU; **live USB and a full install to the internal NVMe both
 passed the release check 18 checks / 0 failures** on the board with Secure Boot on (HRX chat 299.5 tok/s live,
 301.8 tok/s installed; decode bench 178.3 tok/s). The full pin set, the artifacts' sha256 and the whole gate table
@@ -127,8 +126,8 @@ is what the Puppy appliance answers - see [[1bit OS]].
 |---|---|---|
 | 1 | The engine runs inside Lemonade: `1bit serve` (#21), vendored Lemonade removed (#22); the `onebit` recipe passes Lemonade's LLM tests on Vulkan and HRX, being prepared for upstream | merged (#6, #21, #22) |
 | 2 | HRX + Vulkan in one llama.cpp build | merged (#7); our patched pin of AMD's ggml-hrx, rebased on every bump (#29): IQ3_XXS, honest op claims, decode past 256 tokens fixed (#46), and MoE models above 128 experts run (Qwen3.6-35B-A3B: prefill 909, decode 35 tok/s, KLD 0.005 vs Vulkan; before, batches faulted and decode was wrong) (#84). `--prefill-device hrx`: HRX prefills, Vulkan decodes, one zero-copy KV cache (#30). Vulkan also has its own upstream pin (#28) |
-| 3 | NPU fast lane on full ELFs, served through Lemonade's `onebit` recipe | merged (#8, #9): Qwen3-0.6B at 91 tok/s; XDNA driver pinned upstream and built privately (#12). Layer kernel still captured: our own dx layer kernel is in development (private), and the NPU reads HRX memory in place (dma-buf, zero copy). Q4NX files: all three chunk kinds read (#33) |
-| 3x | **Qwen3.6-35B-A3B MoE on the NPU** (closed source, private add-on) | served by `1bit serve --device npu` in builds with `-DONEBIT_NPU_PRIVATE` (#85): parity vs fp64 on 3 positions (argmax 846 / 198 / 3710), **16.3-16.5 tok/s** decode. See [[NPU#qwen36-35b-a3b-moe-on-the-npu-closed-source]] |
+| 3 | NPU route, served through Lemonade's `onebit` recipe | merged (#8, #9): Qwen3-0.6B at 91.7 tok/s; XDNA driver pinned upstream (#12). The NPU runtime and kernels are private. Q4NX files: all three chunk kinds read (#33) |
+| 3x | **Qwen3.6-35B-A3B MoE on the NPU** | served by `1bit serve --device npu` (#85): parity vs fp64 on 3 positions (argmax 846 / 198 / 3710), **16.3-16.5 tok/s** decode. See [[NPU#qwen36-35b-a3b-moe-on-the-npu]] |
 | 3g | **GGUF on the NPU**: `1bit serve -m <gguf> --device npu` repacks a GGUF to Q4NX and runs it on the NPU's per-op forward | merged (#179, #181, #209; cleanup #211, #212): six architectures answer " Paris": MiniCPM5-1B (llama), Qwen2.5-7B (qwen2), Qwen3-Coder-30B-A3B (qwen3moe), Qwen3.6-35B-A3B (qwen35moe, GDN + MoE), MiniCPM4-8B (minicpm, LongRoPE + scales) and GLM-4.7-Flash (deepseek2, MLA). **Correctness, not speed**: 0.006-0.17 tok/s, one host-sequenced dispatch per op. The kernels stay private. See [docs/npu.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/npu.md#from-a-gguf) |
 | 4 | Laya router | merged, opt-in (#18, #90, #91, #93; RFC #186 -> #187): asked for a device, Laya picked ZINC for every request, so it now **classifies each conversation** (code / prose / short, long_doc by size) and `config/route-policy.json` picks the device; `1bit serve --device auto --laya`. Classifier **95.5%** on 200 labelled requests (typed-decisions checkpoint). Every class stays on Vulkan until one has a measured faster device (llama-server fixes the drafter per server). The scorer runs on HRX (#206 -> #208, ggmlc from our fork on AMD's backend): **15-16 ms** a decision at 64 tokens (538 ms on the CPU, 24 ms on Vulkan), same 95.5%; through `1bit serve --laya` about 28 ms p50 per request. See [docs/laya.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/laya.md) |
 | 5 | Every HF model, kept current (registry + daily census) | merged (#94): registry generated from the pinned llama.cpp, HRX fork and ZINC (265 HF architectures); first sweep 415,414 text-generation models, **mapped 93.28%, checked 64.18%** of those with an architecture. serve_e2e 19/20 across 7 architectures: all seven pass on HRX since the llama.cpp pin 96f6b89 (#104). GLM-4.7-Flash had been wrong on batched prompts because HRX's MUL_MAT_ID read route ids packed; Qwen3-Coder-30B-A3B now keeps flash attention at full context. See [docs/registry.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/registry.md) |
@@ -174,8 +173,8 @@ and the date its data is from; quants are judged by the 95 % same-top-1 line.
 
 - [[1bit OS]]: what it is (Puppy Linux, headless by default, `apt`, persistence on `1BIT-DATA`), what the
   board run measured, the three bases in the tree, and what is not claimed yet.
-- [[NPU]]: what XDNA 2 multiplies natively (int8 x int4, no ternary), the fast
-  lane, the 35B MoE on the NPU, and how to
+- [[NPU]]: what XDNA 2 multiplies natively (int8 x int4, no ternary), Qwen3-0.6B
+  on the NPU, the 35B MoE on the NPU, and how to
   read an ERT timeout.
 - [[Quantization]]: why 4-bit on the NPU, ternary to 4-bit, Unsloth Dynamic
   GGUFs on the GPU, and the lean option (ROCmFP4, ROCmI4).

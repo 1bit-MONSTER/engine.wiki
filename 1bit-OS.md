@@ -5,7 +5,7 @@
 | what | |
 |---|---|
 | base | `ResolutePup64` (woof-CE on the Ubuntu 26.04 `resolute` base); live from the stick, or a frugal install on a disk |
-| kernel | `7.4.0-rc1-1bit`, ours, MOK-signed, with `amdxdna` (NPU, the 0011v2 build, srcversion `EE1F36A2B9BA294CE11AD80` on the c26 image) and `ec_su_axb35` (fan and EC) signed the same way |
+| kernel | `7.4.0-rc1-1bit`, ours, MOK-signed, with `amdxdna` (NPU) and `ec_su_axb35` (fan and EC) signed the same way |
 | Secure Boot | on: shim → our MOK-signed grub → our MOK-signed kernel → our signed modules |
 | boot | **headless by default**: a console login on tty1, no X. A second boot entry, `1bit OS (desktop)`, starts Puppy's JWM desktop on the same system |
 | userland | `bash`, `sudo`, `apt`, `sshd`, `mokutil`: an ordinary Linux box, not an initramfs |
@@ -60,9 +60,9 @@ backend; cycle 12's board measured chat **200 OK, 70.49 tok/s, TTFT 1.30 s** wit
 In QEMU, on the same build: G2 (boots on our kernel, layers its SFS), G3 (`amdxdna` and `ec_su_axb35` present, signed, verify against the enrolled MOK), G7 (the save layer persists across a reboot, `PUPMODE=12` on `1BIT-DATA`), the init guard (`panic-repro.sh`, with the boot pin and with it deliberately broken) and `vm-check` with no failing row
 and Secure Boot on.
 
-**Nothing is published yet.** The next release carries the appliance: v2026.44 is a draft, and the `1bit-os-*` artifacts of the c18-c20 candidates are the BusyBox `os/mini` image, which is a CI/VM target and **not** 1bit OS.
+**Nothing is published yet.** A later release carries the appliance; the `1bit-os-*` artifacts of the c18-c20 candidates are the BusyBox `os/mini` image, which is a CI/VM target and **not** 1bit OS.
 
-When it is published, the image comes from **[Hugging Face](https://huggingface.co/1bit-MONSTER/1bit-OS)**, not from the GitHub release: `1bit-os-puppy.img.xz` (**about 2.2 GB compressed**, 9,128,902,656 B written) with its `SHA256SUMS`, because a GitHub release asset is capped at 2 GiB. The compressed size is not quoted exactly on purpose: every cut changes it, and the figure to check is the one `ls -l` prints next to the file you downloaded, not one from a page. That repository is private until v2026.44 is published, so it answers 401 before then. Write it with
+When it is published, the image comes from **[Hugging Face](https://huggingface.co/1bit-MONSTER/1bit-OS)**, not from the GitHub release: `1bit-os-puppy.img.xz` (**about 2.2 GB compressed**, 9,128,902,656 B written) with its `SHA256SUMS`, because a GitHub release asset is capped at 2 GiB. The compressed size is not quoted exactly on purpose: every cut changes it, and the figure to check is the one `ls -l` prints next to the file you downloaded, not one from a page. That repository answers 401 until the image is published. Write it with
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing

@@ -15,13 +15,12 @@ work; in the engine since PR #33, `npu/q4nx.h`):
 
 A tensor's chunk kind is its shape's last dimension. Q4_K repacks into q4_1 exactly
 apart from rounding two bf16 products (max error 0.00032 on a real tile, within the
-rounding bound), so the fast lane and dx run it unchanged; Q8 needs an 8-bit path.
+rounding bound), so the NPU route runs it unchanged; Q8 needs an 8-bit path.
 
 - **Ternary and 1-bit models convert to Q4NX exactly** ({-1,0,+1} x s = nibbles
   0/1/2 with min -s, step s). Bonsai-8B in Q4NX matches its CPU reference on the
   NPU (corr 0.9984).
-- **Per-model sweet spots** are still being measured: pi goal
-  `mudeyyef-y97olm`, paused. Candidates are Q4NX, q8, a q8 head, q8 attention,
+- **Per-model sweet spots** are still being measured (paused). Candidates are Q4NX, q8, a q8 head, q8 attention,
   and a mix per tensor role taken from the model's Unsloth Dynamic file. Each is
   judged by KL <= 0.01 nats and perplexity within 3% of fp32.
 

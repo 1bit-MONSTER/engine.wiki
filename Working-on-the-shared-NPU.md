@@ -1,11 +1,11 @@
 # Working on the shared NPU
 
-Several agents and sessions use strixhalo's one NPU at the same time. Most of
+Several agents and sessions use the Strix Halo box's one NPU at the same time. Most of
 the failures we chased on 2026-09-22/23 were one job taking down everyone
 else's. These rules are what that cost.
 
 1. **Never reload the driver while others are running.** `sudo modprobe -r
-   amdxdna` (for example `npu-infer/tests/run_validation_matrix.sh --reset`)
+   amdxdna` (including any test script's reset option that does it)
    kills every process's contexts. They see `No such device with index '0'`.
 2. **Wait for an idle NPU before a measured run.**
    `fuser /dev/accel/accel0` prints nothing when it is
@@ -21,11 +21,11 @@ else's. These rules are what that cost.
    `kill -9`). `pkill -f <pattern>` also kills other people's SSH shells.
 6. **Never keep the only copy of working code or kernels in `/tmp`.** It is a
    tmpfs, and a reboot wipes it. Working ternary kernels for Bonsai were lost
-   this way. Commit them, or keep them under `~/.cache/<project>/`.
+   this way. Commit them, or keep them in a persistent per-project directory.
 7. **Serialise measured runs with one lock.** Since 2026-09-24 every agent wraps each NPU
-   (or GPU benchmark) run in `flock ~/.cache/lax-decode/box.lock <cmd>`, one batch per
+   (or GPU benchmark) run in `flock <shared lock file> <cmd>`, one batch per
    hold. Builds need no lock, but they load the host: host load alone moved a 76 ms
-   runlist to 90 ms, so note `/proc/loadavg` with every timing.
+   NPU step to 90 ms, so note `/proc/loadavg` with every timing.
 8. **Use your own data directories.** A shared pool directory was overwritten with a
    different packing layout mid-session; pack to your own `--pool-dir`, or pack at load
    time.

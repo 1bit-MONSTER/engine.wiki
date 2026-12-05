@@ -1,6 +1,6 @@
 # NPU (Strix Halo XDNA 2)
 
-The NPU is one shared device: `0000:c6:00.1`, 8 columns, AIE2P tiles.
+The NPU is one shared device: 8 columns of AIE2P tiles.
 This page records measured facts. Every number has a committed source,
 linked in its row.
 
@@ -28,9 +28,9 @@ There is **no ternary, 2-bit or 1-bit multiply mode**. The consequences:
 
 ## Bonsai-8B in 4-bit on the NPU
 
-Bonsai-8B is a 1-bit model. Packed as 4-bit Q4NX, it ran through
-1bit-MONSTER's npu-infer full-ELF int8 x int4 path on 2026-09-23, compared with
-an independent CPU reference decoded from the same container:
+Bonsai-8B is a 1-bit model. Packed as 4-bit Q4NX, it ran through our NPU
+int8 x int4 path on 2026-09-23, compared with an independent CPU reference
+decoded from the same container:
 
 | | |
 |---|---|
@@ -38,35 +38,25 @@ an independent CPU reference decoded from the same container:
 | correlation with the reference | 0.9984 (Qwen3-8B on the same path: 0.9916) |
 | top-10 overlap | 10/10 |
 
-That harness is a correctness test, at 280 s/token. A serving path for 8B still
-needs a runlist lane like the Qwen3-0.6B one below. One trap: Bonsai pads only
+That harness is a correctness test, not a serving path. One trap: Bonsai pads only
 its `lm_head` to 151680 rows, and its embedding keeps the real 151669.
 
-## The fast lane (serving path in this repo)
+## Qwen3-0.6B on the NPU
 
-`npu/` runs Qwen3-0.6B as one runlist per token (28 layers plus the lm head) on
-full ELFs generated in C++, with no xclbin (PRs #8, #9):
+The engine's NPU route serves Qwen3-0.6B through Lemonade's `onebit` recipe (PRs #8, #9):
 
-- **Accuracy:** logits bit-identical to the reference lane, 24/24 steps.
-- **Speed:** 11.0 ms/token (91 tok/s), and 87 tok/s served through Lemonade's
-  `onebit` recipe.
+- **Accuracy:** logits bit-identical to the reference, 24/24 steps.
+- **Speed:** 91.7 tok/s decode in the bench, and 88.6 tok/s in the release gate.
 
-## Our own layer kernel (dx)
+The NPU runtime and kernels are private. NPU numbers are published here once they are public
+on [1bit.gg](https://1bit.gg/).
 
-Our own layer kernel (dx) is in development in a private repository. Numbers will be
-published when it lands.
+## Qwen3.6-35B-A3B MoE on the NPU
 
-## Qwen3.6-35B-A3B MoE on the NPU (closed source)
-
-Engine PR #85; docs/npu.md, "Private routes". The route is a private add-on (1bit-MONSTER/npu-kernels),
-built into `1bit` with `-DONEBIT_NPU_PRIVATE`. Measured on Strix Halo:
+Served by `1bit serve --device npu` (engine PR #85). Measured on Strix Halo:
 - **Parity:** against the fp64 reference, it passes on 3 positions (argmax 846 / 198 / 3710).
-- **Speed:** 16.3-16.5 tok/s decode and about 21 tok/s prompt.
+- **Speed:** 16.3-16.5 tok/s decode.
 - **Serving:** `1bit serve --device npu` answers "The capital of France is Paris."
-
-On the same box Vulkan decodes the Q8_0 GGUF at 53 tok/s. So for this model the NPU is a
-concurrent second stream: about 11 tok/s alongside a Vulkan run, drawing about 75-80 W less
-package power.
 
 ## Reading an ERT timeout
 

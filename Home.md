@@ -157,6 +157,19 @@ is what the Puppy appliance answers - see [[1bit OS]].
 | + | **Census watch on GitHub Actions** ([RFC #246](https://github.com/1bit-MONSTER/engine/discussions/246)): a daily job files one deduped `census-watch` issue when a new HF architecture is unmapped; only the alert job can write issues, and it runs no repository code | merged (#263, #265): custom-code one-offs (`auto_map`, fewer than 3 uploaders) are reported without alerting |
 | + | Documentation site at [1bit.gg](https://1bit.gg/) with the blog | merged (#31, #36, #44) |
 
+## Detailed data
+
+The measured data behind our leaderboards, as plain tables, for anyone who wants every number. Each page says what it measured, how,
+and the date its data is from; quants are judged by the 95 % same-top-1 line.
+
+- [Qwen4-35B-A3B leaderboard](Qwen4-35B-A3B-Leaderboard): our 95 % gate against F32, our measurements, and
+  the Qwen4 builds others have published.
+- [Qwen3.8-27B leaderboard](Qwen3.8-27B-Leaderboard): every published Qwen3.8-27B GGUF and Bonsai-2-27B on HRX, the Loom gate and
+  our Loom card, the UD3.1 A/B, ZAYA1-8B quants and HRX weight-type coverage.
+- [Engine measurements](Engine-Measurements): the engine's own numbers across models, routes and release checks, the Loom
+  route gate, Inkling-2-Mini on Loom, per-file accuracy and prefix caching.
+- [Roadmap](Roadmap): every public workstream with its status, progress and dates, and the release milestones.
+
 ## Pages
 
 - [[1bit OS]]: what it is (Puppy Linux, headless by default, `apt`, persistence on `1BIT-DATA`), what the

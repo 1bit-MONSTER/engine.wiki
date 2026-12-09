@@ -7,6 +7,48 @@ through HRX (other devices are Lemonade's own backends: the engine's Vulkan, ROC
 and ZINC builds were removed in RFC #213 stage 3 and the core strip). Repository docs live in
 `docs/`. This wiki records measured results, hardware facts and working practice.
 
+## Halogen conversion, signed sticks, and a gate that tells a gap from a pass (2026-12-08)
+
+**Halogen containers convert to GGUF.** Every payload code with a decoder (`q4c`, `q8g64`, `q6g64`, `i4r`,
+`ht`) is un-rotated out of its basis and written as `GGML_TYPE_Q8_0` instead of BF16 -- half the bytes of
+bf16 and far below the 4-bit source's own error, so the write adds no error the source did not already
+carry. `i4r`, 93.4% of the trunk, is converted rather than refused (96 tensors, 62.3 GB in / 128.3 GB out),
+codes 0/2/4 are still copied byte for byte, and payloads are fetched by range request one band at a time,
+so a 66.7 GB container (1510 tensors in, 1197 out, 136.5 GB) converts with no copy of itself on disk and a
+few hundred MB resident ([#4030](https://github.com/1bit-MONSTER/engine/pull/4030),
+[serve.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/serve.md)). The value-head order stopped
+being a claim in a docstring: `--head-order-check` reads the reference BF16 tensor out of a shard by range
+request, cuts both sides into 128-wide blocks and correlates every block against every block per axis, which
+found the 48 value heads at **block 32 of 80** of `in_proj_qkv` (the 32 blocks of q and k come first, so a map
+assumed to start at block 0 would have mis-mapped 4096 rows silently, best corr 0.9960)
+([#4034](https://github.com/1bit-MONSTER/engine/pull/4034)); `--layer=all` then proved it on **36 of 36**
+`linear_attn` layers of the real container (`qkv@32 z@0 out_proj@0 a@0 b@0`, all 48/48, best corr
+0.9954-0.9966, un-permuted 2/48 or 34/80) ([#4059](https://github.com/1bit-MONSTER/engine/pull/4059)).
+
+**A stick's model picker is decided by a release-signed manifest** (engine#3868, part 2 step 3). The cut
+writes `<models>/models.json` with `models.json.sha256` and a `--domain models` signature, and
+`1bit-model-get` decides a download from it, refusing an ambiguous signed line instead of taking the first
+match ([#4046](https://github.com/1bit-MONSTER/engine/pull/4046), merged `f5208038e`;
+[#4050](https://github.com/1bit-MONSTER/engine/pull/4050)). `1bit-models-verify` is the read side: it checks
+what a stick holds against the manifest it already carries, read-only and with no new signature, reporting per
+model `verified` / `changed` / `missing` / `not from the release` / `ambiguous`, exit 1 on anything that is not
+the release's bytes and 4 when the manifest cannot be trusted
+([#4055](https://github.com/1bit-MONSTER/engine/pull/4055)). A fetch also records what it installed, so
+`models.json` carries `recorded: hub <repo>@<rev>` per file and the stick can tell a model its image shipped
+from one fetched onto it afterwards ([#4062](https://github.com/1bit-MONSTER/engine/pull/4062)).
+
+**hw-gate: an op that ran no case is a decision, not coverage.** The `ops` row read `rc 0` plus
+`Backend HRX0: OK` as coverage, but `GATED_DELTA_NET`, `LIGHTNING_INDEXER`, `TOP_K_MASK` and the `DSV4_HC_*`
+ops are fusion-claimed on HRX0 and their standalone cases decline, so the row was green without executing them
+([engine#4053](https://github.com/1bit-MONSTER/engine/issues/4053)). It now takes the fork's zero-case report:
+a known decline (`OPS_DECLINED_KNOWN`, default `GATED_DELTA_NET` on HRX0, overridable with
+`HW_GATE_OPS_DECLINED` and emptiable to make every skip fail) is a PASS naming the op on every gate line, any
+other skipped op is a FAIL listing it, a run that executed nothing is SKIP with `infra=1`, and older pins with
+no report at all still pass ([#4057](https://github.com/1bit-MONSTER/engine/pull/4057)). #4061 fixed the
+defect review found in it: the known-gap branch ran before the failed-case handling and returned PASS without
+reading the failure count, so one failing case plus one declined op read as a pass
+([#4061](https://github.com/1bit-MONSTER/engine/pull/4061)).
+
 ## GPU direction: moving to Loom (2026-11-21)
 
 The engine's GPU route is moving to **Loom**: AMD's Loom model programs on the HRX runtime

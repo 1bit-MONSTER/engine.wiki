@@ -7,6 +7,45 @@ through HRX (other devices are Lemonade's own backends: the engine's Vulkan, ROC
 and ZINC builds were removed in RFC #213 stage 3 and the core strip). Repository docs live in
 `docs/`. This wiki records measured results, hardware facts and working practice.
 
+## DeepSeek-V4 decode on HRX, the NPU scoring instrument, and new catalogue rows (2026-12-16)
+
+**b148 is in our fork.** AMD's b148 HRX backend (`4a5e5304`) is merged into our llama.cpp fork line (fork
+[#659](https://github.com/1bit-MONSTER/llama.cpp/pull/659), with the b148 merge work in
+[#661](https://github.com/1bit-MONSTER/llama.cpp/pull/661) and
+[#658](https://github.com/1bit-MONSTER/llama.cpp/pull/658)), and the engine pin moves through
+[#4582](https://github.com/1bit-MONSTER/engine/pull/4582),
+[#4587](https://github.com/1bit-MONSTER/engine/pull/4587) and
+[#4588](https://github.com/1bit-MONSTER/engine/pull/4588).
+
+**DeepSeek-V4-Flash decode now runs on HRX except four nodes.** `GGML_OP_FILL` had no HRX dispatch and the
+decode graph reported 174 of 32,343 nodes off HRX (128 of them FILL). FILL on HRX, F32 and F16, moved
+placement 174 -> 46 and measured **+34.2%** decode on the F32 fills alone (4.765 -> 6.394 tok/s) and **+14.0%**
+on top with the F16 fills (6.047 -> 6.894 tok/s)
+([#663](https://github.com/1bit-MONSTER/llama.cpp/pull/663)). F16 ADD and I32 CONT took it to
+**4 nodes off HRX** ([#667](https://github.com/1bit-MONSTER/llama.cpp/pull/667)), all four by-design
+mapped-weight `GET_ROWS`.
+
+**Fused one-token MoE decode is opt-in.** The fused routed gate/up + SwiGLU decode kernel now accepts
+IQ2_XXS, IQ2_XS and Q2_K and DeepSeek-V4's SwiGLU clamp under `GGML_HRX_KQUANT_MOE_DECODE=all` (default
+behaviour unchanged; fork [#664](https://github.com/1bit-MONSTER/llama.cpp/pull/664)).
+
+**The NPU container has a scoring instrument.** `1bit npu-run --dump-rows <dir>` writes each row's
+vocabulary-wide logits and `tools/npu_kld_score.py` scores them against a recorded full-precision reference
+with the same arithmetic as the CPU reference: same-top-1 and mean KLD over 8 x 512 wikitext-2 (2040
+positions). On the ZR1-1.5B-GGUF `npu-container-q8` container that is mean KLD **0.160424 +- 0.005403** and
+same-top-1 **81.176 +- 0.866 %** against the BF16 reference; same-top-1 is under the owner's 95 % bar, so
+the row is honest and whether to publish it held is an owner decision. The closed-source NPU route is
+unchanged ([#4577](https://github.com/1bit-MONSTER/engine/pull/4577),
+[npu.md](https://github.com/1bit-MONSTER/engine/blob/main/docs/npu.md)).
+
+**Catalogue rows.** HRX text rows for GLM-4.7-Flash
+([#4574](https://github.com/1bit-MONSTER/engine/pull/4574)), K2-Horizon-7B
+([#4539](https://github.com/1bit-MONSTER/engine/pull/4539)) and K2-Horizon-32B
+([#4579](https://github.com/1bit-MONSTER/engine/pull/4579)), Gemma-4-E2B-it
+([#4580](https://github.com/1bit-MONSTER/engine/pull/4580)) and Gemma-4-E4B-it
+([#4586](https://github.com/1bit-MONSTER/engine/pull/4586)), and Ornith-1.5-9B
+([Lemonade #115](https://github.com/1bit-MONSTER/lemonade/pull/115)).
+
 ## Halogen conversion, signed sticks, and a gate that tells a gap from a pass (2026-12-08)
 
 **Halogen containers convert to GGUF.** Every payload code with a decoder (`q4c`, `q8g64`, `q6g64`, `i4r`,
